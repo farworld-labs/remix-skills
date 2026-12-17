@@ -18,6 +18,14 @@ Log the input edge, first simulation change, first visible response and end of r
 
 In a Remix project with `remix:feel`, use `damp(x, target, Math.LN2 / halfLife, dt)` for that camera and `createGraceWindow` and `createInputBuffer` for jumps. Their durations and updates use seconds.
 
+## Check contact before tuning forgiveness
+
+On a one-way platform, land only when descending feet cross its top **from above** and overlap the platform horizontally at the crossing time. Interpolate the foot position between simulation ticks. Checking only the final X and whether the feet are below the top can pull a falling character up through a wall. A missed jump must remain a miss, even with a forgiving input window.
+
+Align the contact shadow with the feet. Lift the silhouette on the launch tick, use a distinct airborne pose and emit dust only on real contact. Keep the camera independent of the hitbox. At phone size, check that the ledge is readable against the far scenery and the character stays in frame through the arc.
+
+Run `node --test examples/landing.test.mjs` for [contact and missed-edge cases](examples/landing.test.mjs). Replay the first gap without touching anything, just before the edge, just after it and after the grace window expires. Count launches separately from successful landings.
+
 ## Prove the change
 
 Run `node --test examples/camera.test.mjs` from this folder for a [frame-rate comparison](examples/camera.test.mjs). Adapt it to the actual game function. Test 30, 60 and 120 Hz with identical input times. A stationary target should have the same remaining camera error after equal elapsed time. Compare moving targets separately.

@@ -70,6 +70,8 @@ else
   )
 for (const file of [
   'scripts/catalog.test.mjs',
+  'development/mobile-controls/examples/controls.test.mjs',
+  'game-design/game-feel/examples/landing.test.mjs',
   'game-design/game-feel/examples/camera.test.mjs',
   'game-design/difficulty-balancing/examples/gates.test.mjs',
   'multiplayer/multiplayer-rooms/examples/gem-race.mjs',

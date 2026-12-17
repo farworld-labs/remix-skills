@@ -7,6 +7,12 @@ description: Investigate unfair spikes, impossible procedural layouts or progres
 
 Capture a failing seed, starting state, relevant input trace and first irreversible mistake. Inspect the warning, available choices and actual time to act. Reproduce the encounter at normal speed before editing. For turn-based games use moves, resource costs and legal states in place of milliseconds.
 
+## Verify the controls first
+
+Replay a single right tap from the leftmost lane. The target should become the center lane exactly once. Repeat with a mouse. If a touch skips the center, trace the pointer ID and target transitions before changing the course. Use one `pointerdown` handler on the playfield. Register a legacy touch fallback only when Pointer Events are unavailable. Never also move on the compatibility click. Process movement one lane at a time and check the actual occupied lane at crossing, even during a transition.
+
+Reserve a separate seeded random stream for course generation so particles and scoring cannot change the route. Log gate ID, open lanes, first readable time, crossing time and the player's lane. Compare actual gate sequences when replaying a seed. Different generators can produce different courses from the same seed.
+
 ## Establish a feasibility bound
 
 For a lane game, propagate the set of reachable safe lanes from one gate to the next. Keep all possible routes. Choosing only the nearest lane can falsely reject a valid layout. Model the actual movement rules, including the player's width and any cooldown between moves.
@@ -14,6 +20,10 @@ For a lane game, propagate the set of reachable safe lanes from one gate to the 
 For example, assume a new gate appears immediately after the previous crossing, with a 150 ms recognition allowance and 120 ms per lane. At 380 ms lead time the player can move one lane. A two-lane move takes at least 390 ms under these assumptions. A layout can be physically possible and still leave too little time to read.
 
 Run `node --test examples/gates.test.mjs` from this folder to compare [branching routes and warning times](examples/gates.test.mjs). Try zero recognition allowance to isolate the physical limit. The example assumes instantaneous starts and stops and clear space between gates. For continuous movement, retain velocity and collision state or replay through the real physics.
+
+## Measure the visible window
+
+Start the movement budget at the later of the previous required crossing and the moment the next opening becomes readable. Subtract any remaining movement lockout once. Use the first frame where the opening can be distinguished on a phone, even when the gate spawned earlier. Mark open lanes with shape and contrast as well as color. Keep the cue aligned to the projected lane, clear of scenery, the player and HUD. Show a trail turning into the lane and give feedback at the actual crossing.
 
 ## Tune and retest
 

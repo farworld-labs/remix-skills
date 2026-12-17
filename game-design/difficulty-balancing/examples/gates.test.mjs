@@ -31,3 +31,27 @@ test('insufficient warning still allows staying in an already safe lane', () => 
   assert.equal(firstUnreachable([{ leadMs: 20, safe: [0] }]), null)
   assert.equal(firstUnreachable([{ leadMs: 20, safe: [1] }]), 1)
 })
+
+function movementWindow({ readable, previousCrossing, unlocked, crossing }) {
+  return Math.max(0, crossing - Math.max(readable, previousCrossing, unlocked))
+}
+
+test('an early preview does not buy movement through a closed lane', () => {
+  const timing = { readable: 100, previousCrossing: 700, unlocked: 600, crossing: 900 }
+  assert.equal(movementWindow(timing), 200)
+  assert.equal(movementWindow({ ...timing, unlocked: 750 }), 150)
+  assert.equal(movementWindow({ ...timing, readable: 800 }), 100)
+})
+
+test('one physical tap from an outer lane targets the center once', () => {
+  const surface = new EventTarget()
+  const targets = []
+  let lane = 0
+  surface.addEventListener('pointerdown', () => {
+    lane = Math.min(2, lane + 1)
+    targets.push(lane)
+  })
+  for (const type of ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'click'])
+    surface.dispatchEvent(new Event(type))
+  assert.deepEqual(targets, [1])
+})

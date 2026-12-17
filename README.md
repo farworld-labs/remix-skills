@@ -64,7 +64,7 @@ The 22 names below no longer install from this repository. Use `npx skills add f
 
 ## Run the examples
 
-With Node.js 22 or newer, run `node scripts/check.mjs` from this folder. The checks compare the skills.sh categories and discovery paths with the skill folders. They exercise camera timing, obstacle reachability, reconnects and competing pickups offline. They also verify links and references to creator tools against the bundled snapshot.
+With Node.js 22 or newer, run `node scripts/check.mjs` from this folder. The checks compare the skills.sh categories and discovery paths with the skill folders. They exercise touch routing, clock selection, rooftop collisions, camera timing, obstacle reachability, reconnects and competing pickups offline. They also verify links and references to creator tools against the bundled snapshot.
 
 ## Contributing
 
