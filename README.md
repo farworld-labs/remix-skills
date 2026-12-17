@@ -6,7 +6,7 @@ Each folder is a standalone agent skill. Most work with your existing engine and
 
 ## Install
 
-From your game project, browse all 12 skills and choose which to install.
+From your game project, browse the skills and choose which to install.
 
 ```sh
 npx skills add farworld-labs/remix-skills
@@ -64,11 +64,13 @@ The 22 names below no longer install from this repository. Use `npx skills add f
 
 ## Run the examples
 
-With Node.js 22 or newer, run `node scripts/check.mjs` from this folder. The checks exercise camera timing, obstacle reachability, reconnects and competing pickups offline. They also verify links and references to creator tools against the bundled snapshot.
+With Node.js 22 or newer, run `node scripts/check.mjs` from this folder. The checks compare the skills.sh categories and discovery paths with the skill folders. They exercise camera timing, obstacle reachability, reconnects and competing pickups offline. They also verify links and references to creator tools against the bundled snapshot.
 
 ## Contributing
 
-Pick a concrete player symptom. Include a minimal reproduction, a measurable outcome and one tricky failure case. Keep optional services clearly labeled. Avoid machine paths, real player data and credentials. Add each new skill to its category in [skills.sh.json](skills.sh.json). Include its parent directory in `paths` so the CLI finds it. Run the checks before submitting.
+Pick a concrete player symptom. Include a minimal reproduction, a measurable outcome and one tricky failure case. Keep optional services clearly labeled. Avoid machine paths, real player data and credentials.
+
+For each new skill, link its `SKILL.md` in the table above and list its name once in [skills.sh.json](skills.sh.json). Match the group title to the folder. For example, `game-design/game-feel/SKILL.md` belongs in **Game Design** and needs `./game-design` in `paths`. Reserve **Retired names** for listings without an installable skill. Run `node scripts/check.mjs` before submitting.
 
 Remix maintains these skills. To refresh creator tool references, maintainers can supply a reviewed contract export to `node scripts/check.mjs --compare /path/to/creator-tools.json`. Review changed commands, authorization and inputs before passing `--update` in place of `--compare`. The snapshot includes the relevant workflows, authorization modes, command names and tool fingerprints.
 

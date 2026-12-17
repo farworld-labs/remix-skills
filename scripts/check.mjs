@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs'
 import { dirname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { checkCatalog } from './catalog.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const read = (file) => readFileSync(resolve(root, file), 'utf8')
@@ -12,20 +13,21 @@ if (mode && (!['--compare', '--update'].includes(mode) || !source))
 const snapshot = 'scripts/creator-tools.json'
 const api = mode ? JSON.parse(readFileSync(source, 'utf8')) : JSON.parse(read(snapshot))
 const refs = { owner: new Set(), agent: new Set(), tools: new Set() }
-const names = new Set()
+const categoryBySkill = new Map()
 const index = read('README.md')
 for (const file of readdirSync(root, { recursive: true })
   .map((path) => path.split(sep).join('/'))
   .sort()) {
-  if (!file.endsWith('/SKILL.md')) continue
+  if (!/(^|\/)SKILL\.md$/i.test(file)) continue
   assert(/^[a-z-]+\/[a-z0-9-]+\/SKILL\.md$/.test(file), 'Unexpected skill path ' + file)
+  const [category, name] = file.split('/')
   const body = read(file)
   const meta = body.match(/^---\nname: ([a-z0-9-]+)\ndescription: (.+)\n---\n/)
   assert(
-    meta && meta[1] === file.split('/')[1] && !names.has(meta[1]),
+    meta && meta[1] === name && !categoryBySkill.has(name),
     file + ' needs unique matching metadata',
   )
-  names.add(meta[1])
+  categoryBySkill.set(name, category)
   assert(index.includes('](' + file + ')'), 'Missing index link to ' + file)
   for (const [, target] of body.matchAll(/\]\(([^)]+)\)/g)) {
     if (target.startsWith('https://')) continue
@@ -45,7 +47,8 @@ for (const file of readdirSync(root, { recursive: true })
     refs.tools.add(name)
   }
 }
-assert(names.size > 0)
+assert(categoryBySkill.size > 0)
+checkCatalog(JSON.parse(read('skills.sh.json')), categoryBySkill)
 for (const [, target] of index.matchAll(/\]\(([^)]+\/SKILL\.md)\)/g))
   assert(existsSync(resolve(root, target)), target)
 const capabilities = api.capabilities.filter(
@@ -66,6 +69,7 @@ else
     'Review changed creator tool references or schemas',
   )
 for (const file of [
+  'scripts/catalog.test.mjs',
   'game-design/game-feel/examples/camera.test.mjs',
   'game-design/difficulty-balancing/examples/gates.test.mjs',
   'multiplayer/multiplayer-rooms/examples/gem-race.mjs',
@@ -73,5 +77,5 @@ for (const file of [
   execFileSync(process.execPath, [file], { cwd: root, stdio: 'inherit' })
 }
 process.stdout.write(
-  'Checked ' + names.size + ' skills and ' + refs.tools.size + ' creator tools.\n',
+  'Checked ' + categoryBySkill.size + ' skills and ' + refs.tools.size + ' creator tools.\n',
 )
