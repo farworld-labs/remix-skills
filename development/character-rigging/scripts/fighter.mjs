@@ -4,6 +4,7 @@ import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { transformMesh } from '@gltf-transform/functions'
 import { Vector3, Matrix4, MathUtils } from 'three'
+import { inferFit, labelSegments } from './auto-fit.mjs'
 import { bakeMoves } from './fighter-moves.mjs'
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
@@ -77,7 +78,7 @@ function bind(prim, rule, names, attr) {
   prim.setAttribute('WEIGHTS_0', attr('VEC4', new Float32Array(w)))
 }
 
-export async function fitFighter(bytes, { joints, parts }) {
+async function build(bytes, config) {
   const doc = await io.readBinary(bytes),
     root = doc.getRoot()
   if (root.listSkins().length || root.listAnimations().length)
@@ -92,6 +93,9 @@ export async function fitFighter(bytes, { joints, parts }) {
     if (node.getMesh()) meshes.push([node, node.getWorldMatrix()])
   })
   if (!meshes.length) throw Error('No visible parts')
+  if (config === 'auto' || config?.labelSegments === true) labelSegments(meshes)
+  const fit = config === 'auto' ? inferFit(scene, meshes) : config
+  const { joints, parts } = fit
   const { nodes, at, skin } = skeleton(doc, scene, joints, attr)
   const names = [...nodes.keys()]
   const seen = new Set()
@@ -117,12 +121,20 @@ export async function fitFighter(bytes, { joints, parts }) {
     )
   }
   bakeMoves(doc, attr, nodes, at)
-  return io.writeBinary(doc)
+  return { bytes: await io.writeBinary(doc), fit }
 }
 
+export async function fitFighter(bytes, config) {
+  return (await build(bytes, config)).bytes
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [input, config, output] = process.argv.slice(2)
-  if (!output) throw Error('node fighter.mjs prepared.glb fit.json new.glb')
-  const bytes = await fitFighter(await readFile(input), JSON.parse(await readFile(config, 'utf8')))
+  if (!output) throw Error('node fighter.mjs prepared.glb --auto|fit.json new.glb')
+  const auto = config === '--auto'
+  const { bytes, fit } = await build(
+    await readFile(input),
+    auto ? 'auto' : JSON.parse(await readFile(config, 'utf8')),
+  )
   await writeFile(output, bytes, { flag: 'wx' })
+  if (auto) process.stdout.write(JSON.stringify(fit, null, 2) + '\n')
 }

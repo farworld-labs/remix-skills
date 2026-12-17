@@ -34,7 +34,7 @@ For a 3D character, try `npx skills add farworld-labs/remix-skills --skill chara
 
 > Use $character-rigging. Turn my character reference into a playable 3D fighter. Ask before paid jobs. Check the model, add a kick and a backflip, then show the real game responding to touch and keyboard. Verify the kick extends, the flip goes upside down and the feet land.
 
-The [3D walkthrough](development/character-rigging/references/workflow.md) includes model preparation, a Three.js controller and browser tests. The controller and browser check work with existing rigs without new generation.
+The [3D walkthrough](development/character-rigging/references/workflow.md) includes model preparation, a Three.js controller and browser tests. For a segmented humanoid, [automatic fitting](development/character-rigging/references/fighter.md) estimates joints and weights directly from the model. The controller and browser check also work with existing rigs.
 
 If you use [Remix](https://remix.gg), the testing, multiplayer and publishing skills include commands for the creator CLI and authenticated creator MCP. The public game discovery tools cannot edit or publish games.
 
@@ -81,6 +81,8 @@ With Node.js 22 or newer, run `node scripts/check.mjs` from this folder. The che
 ## Contributing
 
 Pick a concrete player symptom. Include a minimal reproduction, a measurable outcome and one tricky failure case. Keep optional services clearly labeled. Avoid machine paths, real player data and credentials.
+
+Before launching a new skill, [compare it with an unaided run](evaluations/README.md) on the same task and record both outcomes. The repository check requires paired evidence, including tradeoffs.
 
 For each new skill, link its `SKILL.md` in the table above and list its name once in [skills.sh.json](skills.sh.json). Match the group title to the folder. For example, `game-design/game-feel/SKILL.md` belongs in **Game Design** and needs `./game-design` in `paths`. Reserve **Retired names** for listings without an installable skill. Run `node scripts/check.mjs` before submitting.
 

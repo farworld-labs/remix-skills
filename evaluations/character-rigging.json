@@ -1,0 +1,17 @@
+{
+  "task": "Turn input.glb (segmented upright Y-up, +Z forward humanoid, left is +X) into fighter.glb for my game. Preserve all mesh parts and colors, create skinned bones with playable Idle_Loop boxing guard, Kick right high kick with left foot planted and counterbalance, BackFlip tucked with a soft landing, all recovering to guard. Use these names for game hooks: hips chest head and bilateral shoulder elbow wrist thigh knee ankle toe suffixed L or R. Verify in Three.js.",
+  "input": "New 16-part robot with opaque part IDs and changed proportions derived from a development fixture. Input GLB SHA-256 368840d3c837495d37e95afd0bfb0d921f09d1ee634d9aba584ca038a94e2ad9.",
+  "setup": "Two independent Codex sessions with the same inherited model and settings. Four minutes each, offline, Node 22, Three.js 0.178 and glTF Transform 4.5.1. Only the second session received character-rigging. Neither received a joint map.",
+  "method": "Verify the original parts and colors, hooks and clips. Sample 201 evenly spaced phases per native clip with Three.js, including endpoints. Measure the greatest displacement of ankleL from the initial guard during Kick and the lowest skinned vertex during BackFlip. Session times are approximate self-reports including verification.",
+  "measures": [
+    {"metric":"Elapsed seconds, approximate","without":210,"with":90},
+    {"metric":"Original skinned parts retained out of 16","without":16,"with":16},
+    {"metric":"Clips returning to guard out of 3","without":3,"with":3},
+    {"metric":"Peak right ankle height in meters","without":1.5331,"with":1.4926},
+    {"metric":"Support ankle drift in millimeters","without":0.0263,"with":0.3235},
+    {"metric":"Maximum flip floor penetration in millimeters","without":0.1222,"with":0.862}
+  ],
+  "evidence": "Unaided GLB SHA-256 37f39883768111f7c970a71f6aaed69df02f70a7216ab7fb905479ab9817bd0e. Assisted GLB SHA-256 bf0a0edaf811d3886e289ff72d6f033f713ba1a89e14498636163c1a3bf32f0c.",
+  "verdict": "mixed",
+  "limits": "Both completed without human correction. The preset avoided writing a custom rig and took less time. The custom solution planted the foot more precisely. One related robot and self-reported timing cannot establish a speedup or preferred visual style across games."
+}

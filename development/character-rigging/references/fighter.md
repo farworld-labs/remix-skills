@@ -1,10 +1,24 @@
 # Local fighter preset
 
-Use this for an original, segmented humanoid that needs a boxing guard, right high kick and tucked backflip. The preset builds a 17-joint skin and bakes all three clips. It does not generate a mesh or infer anatomy. For an existing rig, preserve its weights and use [playback](playback.md). Use the [other fitting routes](remix.md) for fused characters, or separate the pieces in a modeling tool.
+Use this for an original, segmented humanoid that needs a boxing guard, right high kick and tucked backflip. The preset builds a 17-joint skin and bakes all three clips. It infers the fit from a still mesh. Mesh generation is separate. For an existing rig, preserve its weights and use [playback](playback.md). Use the [other fitting routes](remix.md) for fused characters, or separate the pieces in a modeling tool.
 
 ## Fit the still model
 
-Start with the [prepared copy](workflow.md) in the same isolated tools directory. Use a symmetric standing A pose, +Y up, +Z forward, centered over the origin with soles at zero. Each moving part needs a named mesh node, no children, instances or morphs. Separate left and right limbs. A mitten should look closed at rest. Separate a hard cuff from the glove so the wrist can turn. Give the upper and lower parts a little overlap inside each joint.
+Start with the [prepared copy](workflow.md) in the same isolated tools directory. Use a symmetric standing A pose, +Y up, +Z forward, centered over the origin with soles at zero. Each moving part needs a separate mesh node, no children, instances or morphs. Separate left and right limbs. A mitten should look closed at rest. Separate a hard cuff from the glove so the wrist can turn. Give the upper and lower parts a little overlap inside each joint.
+
+## Try automatic fitting first
+
+Run the [fitter](../scripts/fighter.mjs) on the prepared copy from the tools directory. Use fresh paths and keep the JSON output. The shell guard protects an existing map from truncation. No labels or hand-entered joint positions are needed.
+
+```sh
+(set -C && node fighter.mjs prepared.glb --auto fighter.glb > inferred.json)
+```
+
+This preset assumes a centered and grounded human-shaped A pose with separate head, trunk, arms, hands, legs and shoes. It measures the world-space bounds of each segment, compares the two sides, estimates joint centers and blends across elbows, knees and ankles. It uses height and relative proportions. Remove scenery and detached props first. Unnamed or repeated parts get stable segment IDs in traversal order. Keep the same prepared input when replaying this map.
+
+Check both wrists, the inside of each knee and the soles from two angles. A plausible symmetry check can still miss a wrong attachment. A wide stance, long coat, giant gloves, a fused mesh or unusual proportions may need a manual fit or a modeling pass. If the script rejects a fit, inspect the reason before changing the model. If one landmark or rule needs correction, edit a copy of inferred.json and run the command below with that file. Record any manual corrections when comparing approaches.
+
+## Adjust or supply a fit
 
 Make a fit.json using the **prepared** world coordinates. Measure joint centers under the surface from two views. X is zero on the midline. Supply positive X for the character's left side, mirrored automatically for the right. The head pivot is at the neck, the thigh pivot at the hip socket. Place the toe forward of the ankle near the sole. The other limb joints descend in order.
 

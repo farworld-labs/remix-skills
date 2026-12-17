@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs'
 import { dirname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { checkComparison } from './comparison.mjs'
 import { checkCatalog } from './catalog.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -48,6 +49,18 @@ for (const file of readdirSync(root, { recursive: true })
   }
 }
 assert(categoryBySkill.size > 0)
+const backlog = new Set(JSON.parse(read('evaluations/backlog.json')))
+for (const name of backlog)
+  assert(categoryBySkill.has(name), 'Stale evaluation backlog entry ' + name)
+for (const name of categoryBySkill.keys()) {
+  const path = 'evaluations/' + name + '.json'
+  if (backlog.has(name)) {
+    assert(!existsSync(resolve(root, path)), 'Remove evaluated skill from backlog: ' + name)
+    continue
+  }
+  assert(existsSync(resolve(root, path)), 'Run with and without the skill and add ' + path)
+  checkComparison(JSON.parse(read(path)))
+}
 checkCatalog(JSON.parse(read('skills.sh.json')), categoryBySkill)
 for (const [, target] of index.matchAll(/\]\(([^)]+\/SKILL\.md)\)/g))
   assert(existsSync(resolve(root, target)), target)
@@ -70,6 +83,7 @@ else
   )
 for (const file of [
   'scripts/catalog.test.mjs',
+  'scripts/comparison.test.mjs',
   'development/mobile-controls/examples/controls.test.mjs',
   'game-design/game-feel/examples/landing.test.mjs',
   'game-design/game-feel/examples/camera.test.mjs',
