@@ -1,0 +1,147 @@
+{
+  "capabilities": [
+    {
+      "mode": "direct",
+      "owner": "versions",
+      "agent": "versions",
+      "tool": "remix_versions"
+    },
+    {
+      "mode": "direct",
+      "owner": "verify",
+      "agent": "verify",
+      "tool": "remix_verify"
+    },
+    {
+      "mode": "mixed",
+      "owner": "playtest",
+      "agent": "playtest",
+      "tool": "remix_playtest"
+    },
+    {
+      "mode": "direct",
+      "owner": "cloud-status",
+      "agent": "cloud-status",
+      "tool": "remix_cloud_status"
+    },
+    {
+      "mode": "approval",
+      "owner": "request-build",
+      "agent": "request-build",
+      "tool": "remix_request_build"
+    },
+    {
+      "mode": "direct",
+      "owner": "release-status",
+      "agent": "release-status",
+      "tool": "remix_release_status"
+    },
+    {
+      "mode": "approval",
+      "owner": "release",
+      "agent": "request-release",
+      "tool": "remix_request_release"
+    },
+    {
+      "mode": "direct",
+      "owner": "listing",
+      "agent": "listing",
+      "tool": "remix_listing"
+    },
+    {
+      "mode": "approval",
+      "owner": "request-listing-edit",
+      "agent": "request-listing-edit",
+      "tool": "remix_request_listing_edit"
+    },
+    {
+      "mode": "direct",
+      "owner": "leaderboards",
+      "agent": "leaderboards",
+      "tool": "remix_leaderboards"
+    },
+    {
+      "mode": "direct",
+      "owner": "leaderboard-history",
+      "agent": "leaderboard-history",
+      "tool": "remix_leaderboard_history"
+    },
+    {
+      "mode": "direct",
+      "owner": "leaderboard-standings",
+      "agent": "leaderboard-standings",
+      "tool": "remix_leaderboard_standings"
+    },
+    {
+      "mode": "approval",
+      "owner": "request-leaderboard-reset",
+      "agent": "request-leaderboard-reset",
+      "tool": "remix_request_leaderboard_reset"
+    },
+    {
+      "mode": "direct",
+      "owner": "declarations",
+      "agent": "declarations",
+      "tool": "remix_declarations"
+    },
+    {
+      "mode": "approval",
+      "owner": "request-declarations",
+      "agent": "request-declarations",
+      "tool": "remix_request_declarations"
+    },
+    {
+      "mode": "direct",
+      "owner": "shop",
+      "agent": "shop",
+      "tool": "remix_shop"
+    }
+  ],
+  "owner": [
+    "cloud-status",
+    "declarations",
+    "leaderboard-standings",
+    "listing",
+    "playtest",
+    "publish",
+    "release",
+    "release-status",
+    "request-build",
+    "request-declarations",
+    "request-leaderboard-reset",
+    "request-listing-edit",
+    "shop",
+    "verify",
+    "versions"
+  ],
+  "agent": [
+    "cloud-status",
+    "docs",
+    "leaderboards",
+    "listing",
+    "playtest",
+    "release-status",
+    "request-listing-edit",
+    "request-release",
+    "verify"
+  ],
+  "tools": {
+    "remix_cloud_status": "9766005b657974ae",
+    "remix_declarations": "693fd443db3faaa1",
+    "remix_docs": "ac5799128f2f39fd",
+    "remix_leaderboard_history": "77eb7d61e4113d3b",
+    "remix_leaderboard_standings": "4da251455553fe7f",
+    "remix_leaderboards": "693fd443db3faaa1",
+    "remix_listing": "693fd443db3faaa1",
+    "remix_playtest": "460c6811a6349377",
+    "remix_release_status": "693fd443db3faaa1",
+    "remix_request_build": "c2f3f6d24f504525",
+    "remix_request_declarations": "1b4a6dd7e5642a9a",
+    "remix_request_leaderboard_reset": "77eb7d61e4113d3b",
+    "remix_request_listing_edit": "48ca70fa90f174b6",
+    "remix_request_release": "af79d8c191a9e7a3",
+    "remix_shop": "917cab2d366c8d63",
+    "remix_verify": "97f88834552cec52",
+    "remix_versions": "693fd443db3faaa1"
+  }
+}
