@@ -1,0 +1,60 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "paths": ["./game-design", "./development", "./multiplayer", "./publishing", "./growth"],
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Game Design",
+      "description": "Build a repeatable loop, tune movement and teach the first round.",
+      "skills": ["core-game-loop", "game-feel", "difficulty-balancing", "game-onboarding"]
+    },
+    {
+      "title": "Development",
+      "description": "Fix dropped touches and track down frame stalls.",
+      "skills": ["mobile-controls", "game-performance"]
+    },
+    {
+      "title": "Multiplayer",
+      "description": "Build shared rooms and test reconnects, contested moves and synchronization.",
+      "skills": ["multiplayer-rooms", "multiplayer-testing"]
+    },
+    {
+      "title": "Publishing",
+      "description": "Playtest a build, prepare its store page and verify the version players get.",
+      "skills": ["game-playtesting", "game-store-listing", "publish-to-remix"]
+    },
+    {
+      "title": "Growth",
+      "description": "Give players a reason to try again with fair leaderboard rankings.",
+      "skills": ["game-leaderboards"]
+    },
+    {
+      "title": "Retired names",
+      "description": "These older listings no longer install. See the repository README for current workflows.",
+      "skills": [
+        "phaser-2d-arcade",
+        "remix-add-image",
+        "remix-add-sprite",
+        "remix-agent-publish",
+        "remix-api-auth",
+        "remix-api-key-auth",
+        "remix-api-reference",
+        "remix-cli",
+        "remix-game-best-practices",
+        "remix-game-creation",
+        "remix-game-sdk",
+        "remix-glossary",
+        "remix-mcp-quickstart",
+        "remix-multiplayer",
+        "remix-open-game",
+        "remix-rest-snippets",
+        "remix-save-game",
+        "remix-shop-items",
+        "remix-submission-rules",
+        "remix-upload-asset",
+        "remix-upload-game",
+        "threejs-lite"
+      ]
+    }
+  ]
+}

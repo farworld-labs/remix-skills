@@ -45,13 +45,30 @@ If you use [Remix](https://remix.gg), the testing, multiplayer and publishing sk
 | Your store page doesn't show what makes a round fun | [Store listing](publishing/game-store-listing/SKILL.md) |
 | You want to release an existing draft or verify a launch | [Publish to Remix](publishing/publish-to-remix/SKILL.md) |
 
+<details>
+<summary>Coming from an older listing?</summary>
+
+The 22 names below no longer install from this repository. Use `npx skills add farworld-labs/remix-skills --list` to check the current catalog. Choose by task before replacing an older skill. Keep any local edits and review existing agent instructions for references to the old name.
+
+| Older names | Where to start today |
+| --- | --- |
+| `remix-agent-publish`, `remix-upload-game`, `remix-submission-rules` | [Publish to Remix](publishing/publish-to-remix/SKILL.md) covers cloud builds and owner-approved releases. Check the [store listing](publishing/game-store-listing/SKILL.md) separately. |
+| `remix-multiplayer` | For realtime games, start with [rooms](multiplayer/multiplayer-rooms/SKILL.md) and [two-player tests](multiplayer/multiplayer-testing/SKILL.md). For turn-based games, check the current SDK documentation first. |
+| `remix-game-best-practices`, `phaser-2d-arcade`, `threejs-lite` | Use [game feel](game-design/game-feel/SKILL.md), [mobile controls](development/mobile-controls/SKILL.md) and [performance](development/game-performance/SKILL.md) with your existing engine. The collection has no engine starter templates. |
+| `remix-open-game`, `remix-game-creation` | [Playtesting](publishing/game-playtesting/SKILL.md) covers verification. For project setup, check the installed creator CLI with `remix --help`. |
+| `remix-cli`, `remix-api-auth`, `remix-api-key-auth`, `remix-mcp-quickstart` | Use `remix --help` for the owner CLI or `remix-client --help` for assigned agents. Keep owner credentials private. |
+| `remix-api-reference`, `remix-rest-snippets`, `remix-glossary`, `remix-game-sdk`, `remix-save-game` | Start with `remix-client docs` for current SDK guidance. The collection has no REST reference or authentication scripts. |
+| `remix-add-image`, `remix-add-sprite`, `remix-upload-asset`, `remix-shop-items` | Check `remix asset-status --help` for generated assets and `remix shop --help` for the catalog. [Store listing](publishing/game-store-listing/SKILL.md) covers the public page only. |
+
+</details>
+
 ## Run the examples
 
 With Node.js 22 or newer, run `node scripts/check.mjs` from this folder. The checks exercise camera timing, obstacle reachability, reconnects and competing pickups offline. They also verify links and references to creator tools against the bundled snapshot.
 
 ## Contributing
 
-Pick a concrete player symptom. Include a minimal reproduction, a measurable outcome and one tricky failure case. Keep optional services clearly labeled. Avoid machine paths, real player data and credentials. Run the checks before submitting.
+Pick a concrete player symptom. Include a minimal reproduction, a measurable outcome and one tricky failure case. Keep optional services clearly labeled. Avoid machine paths, real player data and credentials. Add each new skill to its category in [skills.sh.json](skills.sh.json). Include its parent directory in `paths` so the CLI finds it. Run the checks before submitting.
 
 Remix maintains these skills. To refresh creator tool references, maintainers can supply a reviewed contract export to `node scripts/check.mjs --compare /path/to/creator-tools.json`. Review changed commands, authorization and inputs before passing `--update` in place of `--compare`. The snapshot includes the relevant workflows, authorization modes, command names and tool fingerprints.
 
