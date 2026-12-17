@@ -1,6 +1,6 @@
 # Game development skills by Remix
 
-Teach your coding agent how to make a jump feel fair, reproduce a multiplayer bug or check which version players can actually play.
+Teach your coding agent how to draw a memorable world, make a jump feel fair, reproduce a multiplayer bug or check which version players can actually play.
 
 Each folder is a standalone agent skill. Most work with your existing engine and require no account. Skills that use Remix label those steps explicitly. Connecting an account, inviting players, spending credits and publishing each require the creator’s permission.
 
@@ -26,6 +26,10 @@ Start a new conversation with the game feel skill installed.
 
 > Use $game-feel. Players miss jumps just after leaving a ledge. Trace the input and landing rules. Test the smallest change at 30, 60 and 120 Hz. Keep the current engine and show me how you ruled out double jumps.
 
+For a visual pass, install `game-art` and try this request.
+
+> Use $game-art to make my game feel like a miniature world built from painted tin. Keep the controls and physics unchanged. Show the same moment before and after at phone size.
+
 If you use [Remix](https://remix.gg), the testing, multiplayer and publishing skills include commands for the creator CLI and authenticated creator MCP. The public game discovery tools cannot edit or publish games.
 
 ## Choose a skill
@@ -33,6 +37,7 @@ If you use [Remix](https://remix.gg), the testing, multiplayer and publishing sk
 | When you notice | Try |
 | --- | --- |
 | The prototype runs but players have no reason to replay | [Core game loop](game-design/core-game-loop/SKILL.md) |
+| The game plays well but still looks like a prototype | [Game art](game-design/game-art/SKILL.md) |
 | The camera drifts or jumps feel late | [Game feel](game-design/game-feel/SKILL.md) |
 | A procedural level sometimes has no solution | [Difficulty balancing](game-design/difficulty-balancing/SKILL.md) |
 | Players leave before discovering the main mechanic | [Onboarding](game-design/game-onboarding/SKILL.md) |
