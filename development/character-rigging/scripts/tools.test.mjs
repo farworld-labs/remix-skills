@@ -5,7 +5,7 @@ import { Document, NodeIO } from '@gltf-transform/core'
 import { KHRMeshQuantization } from '@gltf-transform/extensions'
 import { prepare } from './prepare.mjs'
 import { characterMotion } from './motion.mjs'
-import { poseReader, checkMotion } from './poses.mjs'
+import { poseReader, checkMotion, checkCoverage } from './poses.mjs'
 
 test('prepare expands bytes and keeps a fresh grounded copy', async () => {
   const doc = new Document()
@@ -89,4 +89,30 @@ test('pose checks reject idle, single-frame flashes and missing recoveries', () 
   assert.throws(() => checkMotion('flip', stance, [stance, air, air, air]))
   assert.throws(() => checkMotion('kick', stance, [stance, stance, stance, stance]))
   assert.equal(checkMotion('flip', stance, [stance, air, air, stance]).consecutiveSamples, 2)
+})
+
+test('coverage catches a mirrored limb placed on top of its partner', () => {
+  const root = new T.Group()
+  const geometry = new T.BufferGeometry()
+  const position = new T.Float32BufferAttribute([1, 0, 0, 1, 0, 0], 3)
+  geometry.setAttribute('position', position)
+  geometry.setAttribute('skinIndex', new T.Uint16BufferAttribute([0, 0, 0, 0, 1, 0, 0, 0], 4))
+  geometry.setAttribute('skinWeight', new T.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0], 4))
+  const mesh = new T.SkinnedMesh(geometry, new T.MeshBasicMaterial())
+  root.add(mesh)
+  const bones = ['left', 'right'].map((name, i) => {
+    const bone = new T.Bone()
+    bone.name = name
+    bone.position.x = i ? 1 : -1
+    mesh.add(bone)
+    return bone
+  })
+  root.updateMatrixWorld(true)
+  mesh.bind(new T.Skeleton(bones))
+  const check = () => checkCoverage(T, root, ['left', 'right'], 0.1)
+  assert.throws(check, /left/)
+  position.setX(0, -1)
+  check()
+  mesh.visible = false
+  assert.throws(check, /left, right/)
 })

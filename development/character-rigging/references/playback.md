@@ -4,7 +4,7 @@ Copy [motion.mjs](../scripts/motion.mjs) and [poses.mjs](../scripts/poses.mjs) a
 
 ```js
 import { characterMotion } from './motion.mjs'
-import { poseReader } from './poses.mjs'
+import { poseReader, checkCoverage } from './poses.mjs'
 
 const motion = characterMotion(THREE, gltf, {
   idle: 'Idle_Loop',
@@ -34,6 +34,7 @@ For a high kick and backflip, use the [browser check](../scripts/verify.mjs) in 
 ```js
 if (window.RIG_TEST) {
   window.rigReady = gameReady.then(() => {
+    checkCoverage(THREE, gltf.scene, ['kneeL', 'kneeR', 'elbowL', 'elbowR'], 0.16)
     window.readPose = poseReader(THREE, gltf.scene, {
       head: 'head', feet: ['toeL', 'toeR']
     })
@@ -41,10 +42,12 @@ if (window.RIG_TEST) {
 }
 ```
 
-Start in an idle playable round. The default adapter expects visible #kick and #flip controls and keys A and D. It drives real inputs, samples world-space joints every 40 milliseconds for 1.44 seconds and records screenshots at the strongest poses. Use an installed Playwright Chromium. Adjust the input adapter, setup, timing and pose checks for different games, moves, skeletons or moving ground. Leave the real input handlers, mixer and camera in place.
+Start in an idle playable round. The default adapter expects visible #kick and #flip controls and keys A and D. It drives real inputs, samples world-space joints every 40 milliseconds for 1.44 seconds and records screenshots at the strongest poses. Use an installed Playwright Chromium or set RIG_CHROMIUM to the absolute path of a trusted, compatible Chromium executable. Adjust the input adapter, setup, timing and pose checks for different games, moves, skeletons or moving ground. Leave the real input handlers, mixer and camera in place.
 
 ```sh
 node verify.mjs game.html fresh-results
 ```
+
+The optional coverage check looks for skinned vertices around named joints at rest. Choose names from your loaded actor and a world-space radius just larger than its limb thickness. Keep this smaller than the distance between the legs. Coarse meshes, rigid accessories and unusual proportions can require a different test. Inspect the rendered model as well.
 
 A high kick must keep one foot near the floor and lift the other. Both feet must pass above the head during the flip. Both poses need consecutive samples and recovery to stance. Inspect screenshots for clipping, deformation and obscured contact. Also check interruption, misses, a second trigger and restart. A simulated touch viewport provides browser evidence only. Report any untested physical devices.

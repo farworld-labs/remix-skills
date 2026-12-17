@@ -5,7 +5,10 @@ import { checkMotion } from './poses.mjs'
 const [file, output] = process.argv.slice(2)
 if (!file || !output) throw Error('node verify.mjs offline-game.html new-output-directory')
 await mkdir(output)
-const browser = await chromium.launch({ chromiumSandbox: true })
+const browser = await chromium.launch({
+  chromiumSandbox: true,
+  executablePath: process.env.RIG_CHROMIUM || undefined,
+})
 try {
   for (const [width, height] of [
     [390, 844],

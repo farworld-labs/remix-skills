@@ -41,3 +41,28 @@ export function checkMotion(kind, rest, frames) {
     throw Error(kind + ' did not return to stance')
   return { kind, consecutiveSamples: best }
 }
+
+export function checkCoverage(THREE, root, names, radius) {
+  if (!Number.isFinite(radius) || radius <= 0 || !names.length)
+    throw Error('Specify joints and a positive search radius')
+  root.updateMatrixWorld(true)
+  const targets = names.map((name) => {
+    const node = root.getObjectByName(name)
+    if (!node?.isBone) throw Error('Missing joint ' + name)
+    return { name, point: node.getWorldPosition(new THREE.Vector3()), found: false }
+  })
+  const vertex = new THREE.Vector3()
+  root.traverseVisible((mesh) => {
+    if (!mesh.isSkinnedMesh) return
+    const count = mesh.geometry.getAttribute('position').count
+    for (let i = 0; i < count; i++) {
+      mesh.getVertexPosition(i, vertex).applyMatrix4(mesh.matrixWorld)
+      for (const target of targets) {
+        if (!target.found && vertex.distanceToSquared(target.point) <= radius * radius)
+          target.found = true
+      }
+    }
+  })
+  const missing = targets.filter((t) => !t.found).map((t) => t.name)
+  if (missing.length) throw Error('No nearby skinned vertices for ' + missing.join(', '))
+}
