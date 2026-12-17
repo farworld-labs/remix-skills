@@ -5,6 +5,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { transformMesh } from '@gltf-transform/functions'
 import { Vector3, Matrix4, MathUtils } from 'three'
 import { inferFit, labelSegments } from './auto-fit.mjs'
+import { inferSurface, bindSurface } from './surface-fit.mjs'
 import { bakeMoves } from './fighter-moves.mjs'
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
@@ -94,7 +95,10 @@ async function build(bytes, config) {
   })
   if (!meshes.length) throw Error('No visible parts')
   if (config === 'auto' || config?.labelSegments === true) labelSegments(meshes)
-  const fit = config === 'auto' ? inferFit(scene, meshes) : config
+  const surface = config === 'auto' ? meshes.length === 1 : config?.surface === true
+  if (surface && meshes.length !== 1) throw Error('Expected one surface')
+  const fit =
+    config !== 'auto' ? config : surface ? inferSurface(meshes[0][0]) : inferFit(scene, meshes)
   const { joints, parts } = fit
   const { nodes, at, skin } = skeleton(doc, scene, joints, attr)
   const names = [...nodes.keys()]
@@ -102,7 +106,7 @@ async function build(bytes, config) {
   for (const [node, matrix] of meshes) {
     const mesh = node.getMesh(),
       name = node.getName()
-    if (!name || !parts || !Object.hasOwn(parts, name))
+    if (!surface && (!name || !parts || !Object.hasOwn(parts, name)))
       throw Error('Missing part mapping for ' + (name || 'unnamed node'))
     if (
       seen.has(mesh) ||
@@ -111,8 +115,12 @@ async function build(bytes, config) {
     )
       throw Error('Use separate mesh leaves without instances or morphs for ' + name)
     seen.add(mesh)
-    transformMesh(mesh, matrix)
-    for (const prim of mesh.listPrimitives()) bind(prim, parts[name], names, attr)
+    if (!surface || !new Matrix4().fromArray(matrix).equals(new Matrix4()))
+      transformMesh(mesh, matrix)
+    for (const prim of mesh.listPrimitives()) {
+      if (surface) bindSurface(prim, fit, names, attr)
+      else bind(prim, parts[name], names, attr)
+    }
     scene.addChild(
       node
         .setName('part_' + name)

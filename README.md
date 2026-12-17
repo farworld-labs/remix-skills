@@ -34,7 +34,7 @@ For a 3D character, try `npx skills add farworld-labs/remix-skills --skill chara
 
 > Use $character-rigging. Turn my character reference into a playable 3D fighter. Ask before paid jobs. Check the model, add a kick and a backflip, then show the real game responding to touch and keyboard. Verify the kick extends, the flip goes upside down and the feet land.
 
-The [3D walkthrough](development/character-rigging/references/workflow.md) includes model preparation, a Three.js controller and browser tests. For a segmented humanoid, [automatic fitting](development/character-rigging/references/fighter.md) estimates joints and weights directly from the model. The controller and browser check also work with existing rigs.
+The [3D walkthrough](development/character-rigging/references/workflow.md) includes model preparation, a Three.js controller and browser tests. For a single-mesh or segmented humanoid in a symmetric A pose, [automatic fitting](development/character-rigging/references/fighter.md) estimates joints and weights directly from the model. The controller and browser check also work with existing rigs.
 
 If you use [Remix](https://remix.gg), the testing, multiplayer and publishing skills include commands for the creator CLI and authenticated creator MCP. The public game discovery tools cannot edit or publish games.
 

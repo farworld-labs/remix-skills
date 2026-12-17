@@ -1,10 +1,14 @@
 # Local fighter preset
 
-Use this for an original, segmented humanoid that needs a boxing guard, right high kick and tucked backflip. The preset builds a 17-joint skin and bakes all three clips. It infers the fit from a still mesh. Mesh generation is separate. For an existing rig, preserve its weights and use [playback](playback.md). Use the [other fitting routes](remix.md) for fused characters, or separate the pieces in a modeling tool.
+Use this for an original humanoid in one mesh or separate parts that needs a boxing guard, right high kick and tucked backflip. The preset builds a 17-joint skin and bakes all three clips. It infers the fit from a still mesh. Mesh generation is separate. For an existing rig, preserve its weights and use [playback](playback.md). Use the [other fitting routes](remix.md) for other poses and body plans.
 
 ## Fit the still model
 
-Start with the [prepared copy](workflow.md) in the same isolated tools directory. Use a symmetric standing A pose, +Y up, +Z forward, centered over the origin with soles at zero. Each moving part needs a separate mesh node, no children, instances or morphs. Separate left and right limbs. A mitten should look closed at rest. Separate a hard cuff from the glove so the wrist can turn. Give the upper and lower parts a little overlap inside each joint.
+Start with the [prepared copy](workflow.md) in the same isolated tools directory. Use a symmetric standing A pose, +Y up, +Z forward, centered over the origin with soles at zero. Use leaf mesh nodes without instances or morphs. Keep clear air between the legs and between each arm and the torso.
+
+**One mesh** can have a continuous skin, UV seams and several material primitives. Give each bend enough geometry to flex. Keep both arms slightly outward and downward, with visible wrists and forward-projecting toes. Hands joined to clothing, a skirt across both legs, wings or a tail can confuse the silhouette.
+
+**Separate parts** should each have a mesh node. A mitten should look closed at rest. Separate a hard cuff from the glove so the wrist can turn. Give the upper and lower parts a little overlap inside each joint.
 
 ## Try automatic fitting first
 
@@ -14,9 +18,11 @@ Run the [fitter](../scripts/fighter.mjs) on the prepared copy from the tools dir
 (set -C && node fighter.mjs prepared.glb --auto fighter.glb > inferred.json)
 ```
 
-This preset assumes a centered and grounded human-shaped A pose with separate head, trunk, arms, hands, legs and shoes. It measures the world-space bounds of each segment, compares the two sides, estimates joint centers and blends across elbows, knees and ankles. It uses height and relative proportions. Remove scenery and detached props first. Unnamed or repeated parts get stable segment IDs in traversal order. Keep the same prepared input when replaying this map.
+For one mesh the fitter takes horizontal cross sections through the triangles. It finds paired feet and legs, the crotch, gaps under both arms and the neck. It estimates a mirrored skeleton and assigns up to four joint weights per vertex, using position so coincident seams agree. It leaves the triangles, colors and UVs in place. Inspect the emitted joints. Keep surface, height, bottom and gaps with that model when correcting a joint and replaying the JSON. The parts example below applies only to segmented models.
 
-Check both wrists, the inside of each knee and the soles from two angles. A plausible symmetry check can still miss a wrong attachment. A wide stance, long coat, giant gloves, a fused mesh or unusual proportions may need a manual fit or a modeling pass. If the script rejects a fit, inspect the reason before changing the model. If one landmark or rule needs correction, edit a copy of inferred.json and run the command below with that file. Record any manual corrections when comparing approaches.
+For separate head, trunk, arms, hands, legs and shoes the fitter measures the world-space bounds of each segment, compares the two sides, estimates joint centers and blends across elbows, knees and ankles. It uses height and relative proportions. Remove scenery and detached props first. Unnamed or repeated parts get stable segment IDs in traversal order. Keep the same prepared input when replaying this map.
+
+Check both wrists, the inside of each knee and the soles from two angles. A plausible symmetry check can still miss a wrong attachment. A wide stance, long coat, giant gloves, hands touching the hips or unusual proportions may need a manual fit or a modeling pass. If the script rejects a fit, inspect the reason before changing the model. If one landmark or rule needs correction, edit a copy of inferred.json and run the command below with that file. Record any manual corrections when comparing approaches.
 
 ## Adjust or supply a fit
 
@@ -58,10 +64,10 @@ if (window.RIG_TEST) window.fighterReport = checkFighter(THREE, gltf, {
 })
 ```
 
-Use the loaded skinned shoe names for soles. The exporter prefixes mesh nodes with part_. This optional check measures the lowest skinned vertex against ground at Y zero during takeoff and landing.
+For a single skin pass the names of all loaded skinned meshes with `soles: gltf.scene.getObjectsByProperty('isSkinnedMesh', true).map(mesh => mesh.name)`. For segmented models use the loaded skinned shoe names for soles. The exporter prefixes mesh nodes with part_. This optional check measures the lowest skinned vertex against ground at Y zero during takeoff and landing.
 
 The check samples 101 poses per clip. It looks for guard height, both wrists' clearance, abrupt rotations, a moving support ankle, kick extension and counterbalance, tuck, inversion and recovery. Its thresholds are tuned to these three moves. They are screening tests for this preset. They cannot see gloves intersecting fur or a sleeve opening at the elbow.
 
-Watch once at game speed and once at half speed. Compare front and three-quarter views at phone size with the trails and skeleton hidden. At idle, separate both fists in silhouette and leave the eyes visible. During the kick, look for a bent chamber, a planted lead foot and a free arm sweeping back as the other protects the face. During the flip, check crouch, arm drive, folded knees, extension and soft landing. Review several neighboring frames around each extreme.
+On a continuous surface inspect the armpits, groin, knees and elbows for pinching or overextension. A passing skeleton can still stretch the skin. Watch once at game speed and once at half speed. Compare front and three-quarter views at phone size with the trails and skeleton hidden. At idle, separate both fists in silhouette and leave the eyes visible. During the kick, look for a bent chamber, a planted lead foot and a free arm sweeping back as the other protects the face. During the flip, check crouch, arm drive, folded knees, extension and soft landing. Review several neighboring frames around each extreme.
 
 Fix a gap in the mesh or a wrong bend with the part labels, landmarks and blend first. Fix an obscured strike by adjusting the view or effect. If the anatomy needs different motion, adapt the [move solver](../scripts/fighter-moves.mjs) on a copy and report that customization. Keep an unmodified preset run for comparison.
