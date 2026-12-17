@@ -55,6 +55,18 @@
       "tool": "remix_request_listing_edit"
     },
     {
+      "mode": "mixed",
+      "owner": "generate-3d",
+      "agent": "generate-3d",
+      "tool": "remix_generate_3d"
+    },
+    {
+      "mode": "direct",
+      "owner": "asset-status",
+      "agent": "asset-status",
+      "tool": "remix_asset_status"
+    },
+    {
       "mode": "direct",
       "owner": "leaderboards",
       "agent": "leaderboards",
@@ -119,6 +131,7 @@
     "docs",
     "leaderboards",
     "listing",
+    "model",
     "playtest",
     "release-status",
     "request-listing-edit",
@@ -126,13 +139,16 @@
     "verify"
   ],
   "tools": {
+    "remix_asset_status": "8eac776f5ae7fb43",
     "remix_cloud_status": "9766005b657974ae",
     "remix_declarations": "693fd443db3faaa1",
     "remix_docs": "ac5799128f2f39fd",
+    "remix_generate_3d": "962897d8a1c250fd",
     "remix_leaderboard_history": "77eb7d61e4113d3b",
     "remix_leaderboard_standings": "4da251455553fe7f",
     "remix_leaderboards": "693fd443db3faaa1",
     "remix_listing": "693fd443db3faaa1",
+    "remix_model_actions": "203194126f7bc9a2",
     "remix_playtest": "460c6811a6349377",
     "remix_release_status": "693fd443db3faaa1",
     "remix_request_build": "c2f3f6d24f504525",

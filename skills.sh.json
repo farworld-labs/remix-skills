@@ -10,8 +10,8 @@
     },
     {
       "title": "Development",
-      "description": "Fix dropped touches and track down frame stalls.",
-      "skills": ["mobile-controls", "game-performance"]
+      "description": "Rig a character, fix dropped touches and track down frame stalls.",
+      "skills": ["character-rigging", "mobile-controls", "game-performance"]
     },
     {
       "title": "Multiplayer",

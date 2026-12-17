@@ -30,6 +30,10 @@ For a visual pass, install `game-art` and try this request.
 
 > Use $game-art to make my game feel like a miniature world built from painted tin. Keep the controls and physics unchanged. Show the same moment before and after at phone size.
 
+For a 3D character, try `npx skills add farworld-labs/remix-skills --skill character-rigging`.
+
+> Use $character-rigging. Inspect my GLB and keep the original. Add a backflip to a working copy, check where the feet land and show the move in the game. Ask before generating a replacement model.
+
 If you use [Remix](https://remix.gg), the testing, multiplayer and publishing skills include commands for the creator CLI and authenticated creator MCP. The public game discovery tools cannot edit or publish games.
 
 ## Choose a skill
@@ -41,6 +45,7 @@ If you use [Remix](https://remix.gg), the testing, multiplayer and publishing sk
 | The camera drifts or jumps feel late | [Game feel](game-design/game-feel/SKILL.md) |
 | A procedural level sometimes has no solution | [Difficulty balancing](game-design/difficulty-balancing/SKILL.md) |
 | Players leave before discovering the main mechanic | [Onboarding](game-design/game-onboarding/SKILL.md) |
+| A 3D character needs a skeleton or new moves | [Character rigging](development/character-rigging/SKILL.md) |
 | A second finger interrupts movement | [Mobile controls](development/mobile-controls/SKILL.md) |
 | The frame rate looks fine on average but play stutters | [Performance](development/game-performance/SKILL.md) |
 | Friends need a shared match with reconnects | [Multiplayer rooms](multiplayer/multiplayer-rooms/SKILL.md) |
