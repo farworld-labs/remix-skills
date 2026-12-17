@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tools.test.mjs"
+    "test": "node --test *.test.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

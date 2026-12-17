@@ -34,6 +34,12 @@ try {
     })
     await page.clock.fastForward(32)
     const read = () => page.evaluate(() => window.readPose())
+    const report = await page.evaluate(() => window.fighterReport)
+    if (report)
+      await writeFile(
+        output + '/' + width + '-fighter.json',
+        JSON.stringify(report, null, 2) + '\n',
+      )
     const rest = await read()
     for (const kind of ['kick', 'flip', 'kick', 'flip']) {
       if (touch) {
