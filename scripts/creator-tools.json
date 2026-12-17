@@ -56,6 +56,12 @@
     },
     {
       "mode": "mixed",
+      "owner": "generate-image",
+      "agent": "generate-image",
+      "tool": "remix_generate_image"
+    },
+    {
+      "mode": "mixed",
       "owner": "generate-3d",
       "agent": "generate-3d",
       "tool": "remix_generate_3d"
@@ -144,6 +150,7 @@
     "remix_declarations": "693fd443db3faaa1",
     "remix_docs": "ac5799128f2f39fd",
     "remix_generate_3d": "962897d8a1c250fd",
+    "remix_generate_image": "8671a592dc2f32dd",
     "remix_leaderboard_history": "77eb7d61e4113d3b",
     "remix_leaderboard_standings": "4da251455553fe7f",
     "remix_leaderboards": "693fd443db3faaa1",

@@ -13,3 +13,5 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/check.mjs
+      - run: npm ci --ignore-scripts && npm test
+        working-directory: development/character-rigging/scripts

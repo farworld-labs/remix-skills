@@ -32,7 +32,9 @@ For a visual pass, install `game-art` and try this request.
 
 For a 3D character, try `npx skills add farworld-labs/remix-skills --skill character-rigging`.
 
-> Use $character-rigging. Inspect my GLB and keep the original. Add a backflip to a working copy, check where the feet land and show the move in the game. Ask before generating a replacement model.
+> Use $character-rigging. Turn my character reference into a playable 3D fighter. Ask before paid jobs. Check the model, add a kick and a backflip, then show the real game responding to touch and keyboard. Verify the kick extends, the flip goes upside down and the feet land.
+
+The [3D walkthrough](development/character-rigging/references/workflow.md) includes model preparation, a Three.js controller and browser tests. The controller and browser check work with existing rigs without new generation.
 
 If you use [Remix](https://remix.gg), the testing, multiplayer and publishing skills include commands for the creator CLI and authenticated creator MCP. The public game discovery tools cannot edit or publish games.
 

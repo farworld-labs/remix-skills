@@ -1,11 +1,17 @@
 ---
 name: character-rigging
-description: Turn a still 3D character into a playable animated GLB, add actions to an existing rig, or diagnose sliding feet, twisting limbs and broken attachments. Use for humanoids and creatures, including Remix model tools and Three.js playback.
+description: Turn a character idea, reference image or GLB into a playable 3D character. Prepare compressed models, fit a skeleton, add moves, wire controls and test animation in play. Use for humanoids and creatures, including Remix model tools and Three.js playback.
 ---
 
 # Character rigging
 
 Start with the move the player needs. A high kick tests a planted foot and hip rotation. A backflip tests clearance, the root path and recovery. Keep the character's design, gameplay timing and collision rules intact unless the creator asks to change them.
+
+## Pick the starting point
+
+- Starting from an idea or image, use the [character brief and public workflow](references/workflow.md). On Remix, use `remix_generate_image` only for requested new art. A supplied reference can go straight to model creation. Keep each paid action under owner control.
+- Starting from a still model, inspect it first. For compressed or sideways humanoids, [prepare a copy](references/workflow.md). The bundled [preparation script](scripts/prepare.mjs) decodes Draco, meshopt and quantized attributes and reports its scale and facing choice.
+- Starting from a working rig, go directly to the missing actions. For Three.js, [connect moves and verify input](references/playback.md) with the [controller](scripts/motion.mjs) and [browser check](scripts/verify.mjs). They run locally without an account.
 
 ## Inspect before fitting
 
@@ -29,14 +35,14 @@ Inspect fit warnings before adding moves. If the arms drag the coat or the head 
 
 Choose an exact clip name from the available library or bake a pose sequence for the current skeleton. On Remix, humanoid library clips use `add`. For a creature, use `animate` with a compatible returned preset or handles. Inspect the saved file again. Do not assume a requested clip is present.
 
-Load the updated model in the game's runtime. With Three.js, use an AnimationMixer bound to the loaded scene and play the embedded clip by name. See [playback and verification](references/playback.md) for a minimal example. Keep the movement controller on a parent transform. Decide whether the clip or the controller owns forward travel and jump height. Applying both causes drifting or a double jump.
+Load the updated model in the game's runtime. With Three.js, use an AnimationMixer bound to the loaded scene and play the embedded clip by name. See [playback and verification](references/playback.md) for a reusable controller and pose checks. Keep the movement controller on a parent transform. Decide whether the clip or the controller owns forward travel and jump height. Applying both causes drifting or a double jump.
 
 Preview the rest pose, windup, full extension, contact and recovery with the same camera. Check a second angle and briefly overlay the actual joint positions. A correctly placed skeleton can still deform the geometry badly. Inspect the wrists, knees, face and accessories with the overlay off.
 
 ## Verify the playable result
 
 - Compare the supporting foot against a fixed ground marker during stance. If it skates, measure travel per cycle and adjust playback rate or controller speed. Check takeoff and landing separately.
-- Trigger the move twice, interrupt it and return to idle. Make sure one input produces one action. Check hit timing against contact and keep visual trails attached to the moving joint.
+- Trigger the move twice, interrupt it and return to idle. Make sure one input produces one action. Check hit timing against contact and keep visual trails attached to the moving joint. Inspect several consecutive frames of the actual game. A score change alone cannot prove a kick extended or a flip inverted. Keep a miss from replacing the requested motion unless the design calls for an interruption.
 - Restart from a cold load and verify the game uses the new asset version. Check the result on the target device when available. Report the tested file, actual action names, visible issues and any device or live checks left undone.
 
 ## Optional paid model creation
