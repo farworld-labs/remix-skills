@@ -43,32 +43,33 @@ function swingArms(
   const shoulder = 'shoulder' + side,
     elbow = 'elbow' + side,
     wrist = 'wrist' + side
-  const upper = V(s * 0.27, lead ? 1.01 : 0.39, 0)
-  const lower = V(-s * (lead ? 0.21 : 0.24), (lead ? 2.56 : 2.73) + 0.042 * breathe, 0)
+  const upper = V(s * (lead ? 0.3 : 0.18), lead ? 1.06 : 0.99, 0)
+  const lower = V(-s * (lead ? 0.16 : 0.41), 2.55 + 0.042 * breathe, 0)
   function arms(a, b, k) {
     upper.lerp(V(s * a[0], a[1], 0), k)
     lower.lerp(V(s * b[0], b[1], 0), k)
   }
-  arms([0.4, 0.17], [-0.36, 2.48], prep)
+  arms([0.4, 0.59], [-0.36, 2.28], prep)
   if (!lead) {
-    arms([0.63, 0.47], [-0.48, 2.61], chamber)
-    arms([0.62, 0.77], [-0.42, 2.65], strike)
+    arms([0.67, 0.79], [-0.39, 2.45], chamber)
+    arms([0.56, 0.91], [-0.34, 2.41], strike)
   } else {
     arms([0.68, -0.53], [0.32, 0.8], chamber)
     arms([0.45, -1.04], [0.19, -0.29], strike)
   }
-  arms([0.42, -1.01], [0.21, 0.14], backswing)
+  arms([0.66, -1.01], [0.21, 0.14], backswing)
   arms([0.34, 1.77], [0.18, 2.41], sweep)
-  arms([0.47, 0.84], [-0.46, 1.23], tuck)
+  arms([0.66, 0.84], [lead ? 0.34 : 0.16, 1.23], tuck)
   arms([0.8, -0.88], [0.34, 0.84], landing)
-  const orient = (v, rest) => Q(-v.y, 0, Math.asin(v.x) - Math.atan2(rest.x, -rest.y))
+  lower.x += s * Math.sin(backswing * Math.PI) * 0.49 + s * Math.sin(landing * Math.PI) * 0.18
+  const orient = (v, rest) => Q(-v.y, 0, Math.asin(v.x)).multiply(arc(rest, V(0, -1, 0)))
   const a = orient(upper, diff(elbow, shoulder))
   const b = orient(lower, diff(wrist, elbow))
   out[shoulder] = a
   out[elbow] = rel(a, b)
   out[wrist] = Q(-0.045, 0.07 * s, 0)
 }
-function pose(kind, t, at, scale) {
+function pose(kind, t, at, scale, soles) {
   const diff = (a, b) => at[a].clone().sub(at[b]).divideScalar(scale)
   const smooth = (a, b) => T.MathUtils.smoothstep(t, a, b)
   const beat = (a, b, c, d) => smooth(a, b) * (1 - smooth(c, d))
@@ -92,7 +93,8 @@ function pose(kind, t, at, scale) {
   const ankleHeight = at.ankleL.y / scale
   const y =
     ankleHeight +
-    0.75 +
+    0.75 -
+    Math.max(soles.L, soles.R) / scale +
     0.013 * breathe -
     0.068 * prep +
     0.064 * weight -
@@ -119,6 +121,14 @@ function pose(kind, t, at, scale) {
     -0.035 + 0.105 * chamber,
     0.09 * chamber,
   )
+  if (kick) {
+    const support = diff('thighL', 'hips').applyQuaternion(hips).add(center)
+    const dx = support.x - 0.224,
+      dz = support.z - 0.182
+    const reach = diff('kneeL', 'thighL').length() + diff('ankleL', 'kneeL').length()
+    const maxRise = Math.sqrt(Math.max(0, (reach - 0.001) ** 2 - dx ** 2 - dz ** 2))
+    center.y -= Math.max(0, support.y - ankleHeight + soles.L / scale - maxRise)
+  }
   const out = {
     rise: center.clone().multiplyScalar(scale),
     hips: Q(spin).multiply(hips),
@@ -133,7 +143,7 @@ function pose(kind, t, at, scale) {
       knee = 'knee' + side,
       ankle = 'ankle' + side
     const root = diff(thigh, 'hips').applyQuaternion(hips).add(center)
-    const dest = V(0.224 * s, ankleHeight + elevation, 0.182 * s)
+    const dest = V(0.224 * s, ankleHeight - soles[side] / scale + elevation, 0.182 * s)
     const axis = V(1, 0, -0.41 * s)
     let toe = 0.0
     if (!lead) {
@@ -167,7 +177,8 @@ function pose(kind, t, at, scale) {
   }
   return out
 }
-export function bakeMoves(doc, ac, nodes, at) {
+export function bakeMoves(doc, ac, nodes, at, soles = { L: 0, R: 0 }) {
+  if (!Number.isFinite(soles.L + soles.R)) throw Error('Missing sole on one side')
   const leg = at.thighL.distanceTo(at.kneeL) + at.kneeL.distanceTo(at.ankleL)
   const referenceLegLength = 0.855
   const scale = leg / referenceLegLength
@@ -179,7 +190,7 @@ export function bakeMoves(doc, ac, nodes, at) {
     const clip = doc.createAnimation(name),
       frames = Array.from({ length: 101 }, (_, i) => i / 100)
     const times = ac('SCALAR', new Float32Array(frames.map((t) => t * duration))),
-      tracks = frames.map((t) => pose(name, t, at, scale))
+      tracks = frames.map((t) => pose(name, t, at, scale, soles))
     for (const key of Object.keys(tracks[0])) {
       const offset = key === 'rise'
       let last

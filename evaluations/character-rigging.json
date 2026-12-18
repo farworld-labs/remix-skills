@@ -1,21 +1,41 @@
 {
-  "task": "Turn input.glb (a single continuous upright Y-up +Z forward humanoid with left at +X) into fighter.glb for my game. Keep one skinned surface, original triangles and vertex colors. Give it a playable Idle_Loop boxing guard, Kick right high kick with left foot planted and counterbalance, BackFlip tucked with a soft landing, all recovering to guard. Use these names for game hooks: hips chest head and bilateral shoulder elbow wrist thigh knee ankle toe suffixed L or R. Verify in Three.js.",
-  "input": "One new original fox fighter, 1.9 m tall. One connected skin, 54,324 vertices and 108,644 triangles. SHA-256 b572994b7c859204dd44fb0cbb90d1c2fc86cb191430f1a0efc4b70142ac9fb9. Generated with the same surface generator as the development bear with different proportions, ears and colors.",
-  "setup": "Two independent Codex sessions, same inherited model and settings, four minutes each. Separate folders with identical input bytes, Node 22, Three.js 0.178 and glTF Transform 4.5.1. Offline. Only the second session received character-rigging. Neither received a joint map or human help.",
-  "method": "Check geometry and colors, then sample each native clip at 201 evenly spaced phases including endpoints in Three.js. Measure the largest distance from the initial guard for ankleL in Kick and the deepest skinned vertex below ground in BackFlip. Separately sample 51 phases per clip. For each unique mesh edge longer than 0.01 mm at rest, take its maximum skinned length divided by its rest length across all samples. Count an edge once if it exceeds 2. Session times are self-reports including verification. The video uses identical game timing for each move at half speed.",
+  "task": "Rig all three image-to-3D characters for my game. Preserve geometry, textures, vertex colors and UVs. Give them a playable Idle_Loop boxing guard, Kick right high kick with left foot planted and counterbalance, BackFlip tucked with a soft landing, all recovering to guard. Use hips, chest, head and bilateral shoulder, elbow, wrist, thigh, knee, ankle, toe suffixed L or R. Verify in Three.js.",
+  "input": "Three fresh Tripo H3.1 exports, one from each original character image. Reef the frog, Snow the leopard and Iris the hare. The Snow reference was previously used with TripoSR. All three meshes are new. Each has a single textured surface, +Y up, +Z forward, left at +X and 1.9 m height after preparation. Prepared input SHA-256 in that order 84b46925a69d145b904bef39d35f25aaf2df4e49907ffd43c904654dfc57f342, 9a03dc5dbe24cc6dfe18c646685002202f854dec5ea42fd0e0ebab7e94dcae17, 2cfb178b41b5d5b7a97f6c49c585a3011c59727422d00bc87eba741a6211ddf3.",
+  "setup": "Two isolated Codex sessions with the same model, settings, Node 22, glTF Transform and Three.js. Five minutes each from receipt of identical corrected inputs. The first files faced backwards. Both sessions received the same replacement after a rigid yaw correction. Only the assisted session had the frozen candidate skill. No human joint maps. The control wrote its own fitter. The assisted session used the preset unchanged for Reef and Snow and raised the crotch limit on a copy from 0.54 to 0.60 of height to fit Iris.",
+  "method": "Check geometry and colors, then sample each native clip at 201 evenly spaced phases including endpoints in Three.js. Measure the largest distance from the initial guard for ankleL in Kick and the deepest skinned vertex below ground in BackFlip. Separately sample 51 phases per clip. For each unique mesh edge longer than 0.01 mm at rest, take its maximum skinned length divided by its rest length across all samples. Count an edge once if it exceeds 2. Session times are self-reports including verification. The video uses identical game timing for each move at half speed. Report summed edge counts and arithmetic means of character metrics. Compare original attributes per triangle corner within 0.00001 and SHA-256 of embedded textures. The game uses equal movement windows and camera settings. The preset check includes style-specific guard and counterbalance thresholds.",
   "measures": [
-    {"metric":"Elapsed seconds, approximate","without":215,"with":200},
-    {"metric":"Triangles preserved with original vertex colors","without":108644,"with":108644},
-    {"metric":"Named joints","without":17,"with":17},
-    {"metric":"Clips recovering to guard out of 3","without":3,"with":3},
-    {"metric":"Edges exceeding twice their rest length out of 162929","without":5298,"with":908},
-    {"metric":"99th percentile peak edge length relative to rest","without":4.5716,"with":1.8797},
-    {"metric":"Minimum idle wrist height above elbow in meters","without":0.1723,"with":0.1527},
-    {"metric":"Peak right ankle height in meters","without":1.4853,"with":1.4517},
-    {"metric":"Support ankle drift in millimeters","without":0.0415,"with":0.3655},
-    {"metric":"Maximum sampled flip floor penetration in millimeters","without":0.2067,"with":0.7328}
+    {
+      "metric": "Rigs retaining topology, attributes and textures out of three",
+      "without": 3,
+      "with": 3
+    },
+    {
+      "metric": "Unique indexed edges stretched beyond 2x out of 278198",
+      "without": 5630,
+      "with": 962
+    },
+    {
+      "metric": "Mean peak kicking ankle height in meters",
+      "without": 1.4457,
+      "with": 1.5858
+    },
+    {
+      "metric": "Mean peak planted ankle drift in millimeters",
+      "without": 0.0923,
+      "with": 0.3569
+    },
+    {
+      "metric": "Mean maximum flip floor penetration in millimeters",
+      "without": 0.8494,
+      "with": 0.8136
+    },
+    {
+      "metric": "Rigs passing the skill preset checks out of three",
+      "without": 0,
+      "with": 3
+    }
   ],
-  "evidence": "Unaided SHA-256 cc7910f4d3ae72a783053411e086342a16313f13e29793171e41f96aff7ca368. Assisted SHA-256 d0ffce65891bd67df39582127e5ca91e899a929d0e2ce0726e6d9e14f1249af3. The initial preset reordered vertex IDs and had 1025 edges over 2x. The assisted session restored the input ordering and extended the hand weights through the final partial slice. After the trial both corrections were integrated in the skill. The direct automatic rerun (bc3bd34206b0d7f0a45b644a89003d7cae07cf3e5c0f36d4f424ab06e02935aa) reproduced the assisted indices, attributes, weights and animation samples exactly.",
+  "evidence": "control outputs SHA-256 b4f780838a2f2d1b15e164cb9c1ae20d32d48e88a2f3bef45315e3b891358211, a2fb511b94ec4a3d974c4ae22d306bf54f35580b0d602732eeebea2f07f7981c, a416ab83329f95207b6273f8f2a82c0e4af5408fd61e0407b370a225df729b94. treatment outputs SHA-256 788e5b07b1b52b7d299e8be45eebc2e27d68b1a267e81e14651d15c8b3f9c7a7, 139e99745746b22d1fc4c3828ffd3061939cff6b72b44f977c129aad7db37425, b4a51439eb7f69d905113dea819038235f21ae36531a4edd3d92c10819ee8bd9. auto outputs SHA-256 ed2dd5221e172bf86ca925c15641ca4a047f00ad26ce23eb7c1a83e6badf7b27, 15b670313715121f9792f9bf35e9c34ae33dd2198e9ad16cbfa705f6d4c573f3, bf276c7f693d7d0771160aea221df92e1883212896d9b0349d5f3d839e4ecf8e. On raw files the previous release and frozen candidate both rejected all three. With yaw corrected, one passed the full previous checks and two passed the frozen candidate checks. After the trial, using shin spread and toe projection for facing and raising the leg limit to 0.58 made the revised pipeline pass on all three raw models with no overrides. It reproduced the assisted edge counts of 211, 375 and 376. Three supplementary local TripoSR reconstructions of the same images passed the revised workflow too.",
   "verdict": "mixed",
-  "limits": "Fewer edges stretched severely with the skill. The custom rig had less planted ankle drift and less floor penetration. This compares finished rigs with different motion, not the weights in isolation. One procedural A pose cannot predict results on generated, clothed or asymmetrical characters. The post-trial rerun is a regression check on the same model."
+  "limits": "The assisted rigs kicked higher with less severe edge stretching, but the unaided support ankle drifted less. All six returned to guard and inverted. The unaided rigs missed preset-specific kick or guard thresholds and had unused joint index warnings. The control fitted each model separately. Both runs used the same corrected inputs. Reported times were about 4.5 minutes unaided from corrected input delivery and about 3 minutes 10 seconds assisted including the orientation correction. Local stretching remains at inner thighs and under sleeves. No exhaustive self-collision test. These are three similar poses, one run per condition. The automatic rerun used these failures to improve the code and is regression evidence only."
 }

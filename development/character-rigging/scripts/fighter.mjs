@@ -103,6 +103,7 @@ async function build(bytes, config) {
   const { nodes, at, skin } = skeleton(doc, scene, joints, attr)
   const names = [...nodes.keys()]
   const seen = new Set()
+  const soles = surface ? { L: Infinity, R: Infinity } : undefined
   for (const [node, matrix] of meshes) {
     const mesh = node.getMesh(),
       name = node.getName()
@@ -118,7 +119,7 @@ async function build(bytes, config) {
     if (!surface || !new Matrix4().fromArray(matrix).equals(new Matrix4()))
       transformMesh(mesh, matrix)
     for (const prim of mesh.listPrimitives()) {
-      if (surface) bindSurface(prim, fit, names, attr)
+      if (surface) bindSurface(prim, fit, names, attr, soles)
       else bind(prim, parts[name], names, attr)
     }
     scene.addChild(
@@ -128,7 +129,7 @@ async function build(bytes, config) {
         .setSkin(skin),
     )
   }
-  bakeMoves(doc, attr, nodes, at)
+  bakeMoves(doc, attr, nodes, at, soles)
   return { bytes: await io.writeBinary(doc), fit }
 }
 

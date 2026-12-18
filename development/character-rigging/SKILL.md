@@ -12,7 +12,7 @@ Start with the move the player needs. A high kick tests a planted foot and hip r
 - Starting from an idea or image, use the [character brief and public workflow](references/workflow.md). On Remix, use `remix_generate_image` only for requested new art. A supplied reference can go straight to model creation. Keep each paid action under owner control.
 - Starting from a still model, inspect it first. For compressed or sideways humanoids, [prepare a copy](references/workflow.md). The bundled [preparation script](scripts/prepare.mjs) decodes Draco, meshopt and quantized attributes and reports its scale and facing choice.
 - Starting from a working rig, go directly to the missing actions. For Three.js, [connect moves and verify input](references/playback.md) with the [controller](scripts/motion.mjs) and [browser check](scripts/verify.mjs). They run locally without an account.
-- For a single-mesh or segmented fighter in a symmetric A pose, use the [local fighter preset](references/fighter.md) with `--auto` to infer joints and skin weights from geometry and bake the moves. Keep the generated map for inspection. Run the [arm and leg checks](scripts/fighter-check.mjs) on the exported rig before the browser test.
+- For a single-mesh or segmented fighter in a symmetric A pose, use the [local fighter preset](references/fighter.md) with `--auto` to infer joints and skin weights from geometry and bake the moves. Keep the generated map for inspection. For generated meshes, inspect the arm gaps, trouser legs, rear projections and both soles. Record the untouched automatic result before any repair. Run the [arm and leg checks](scripts/fighter-check.mjs) on the exported rig before the browser test.
 
 ## Inspect before fitting
 

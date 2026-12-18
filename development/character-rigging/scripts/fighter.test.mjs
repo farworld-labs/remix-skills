@@ -76,16 +76,24 @@ test('exported moves load, carry weighted vertices and return to bind pose at di
     assert.ok(vertex().distanceTo(rest) > 0.1 * scale)
   }
 })
-test('rejects a frozen guard and a one-sample wrist twist even when the feet still move', async () => {
+test('rejects a frozen lead arm and a one-sample wrist twist even when the feet still move', async () => {
   const gltf = await load()
   const kick = gltf.animations.find((c) => c.name === 'Kick')
-  const tracks = kick.tracks.filter((t) => /elbow|shoulder/.test(t.name))
+  const tracks = kick.tracks.filter((t) => /elbowL|shoulderL/.test(t.name))
   const saved = tracks.map((t) => t.values.slice())
   for (const t of tracks) for (let i = 4; i < t.values.length; i += 4) t.values.copyWithin(i, 0, 4)
   assert.throws(() => checkFighter(T, gltf), /counterbalance/)
   tracks.forEach((t, i) => t.values.set(saved[i]))
   kick.tracks.find((t) => t.name === 'wristL.quaternion').values.set([1, 0, 0, 0], 4 * 31)
   assert.throws(() => checkFighter(T, gltf), /31%.*wristL/)
+})
+test('freezing both arms fails the elbow clearance or counterbalance check', async () => {
+  const gltf = await load()
+  const kick = gltf.animations.find((c) => c.name === 'Kick')
+  for (const t of kick.tracks.filter((t) => /elbow|shoulder/.test(t.name))) {
+    for (let i = 4; i < t.values.length; i += 4) t.values.copyWithin(i, 0, 4)
+  }
+  assert.throws(() => checkFighter(T, gltf), /elbow too close|counterbalance/)
 })
 test('fails closed on missing labels, invalid joints, and rigged inputs', async () => {
   const source = await mesh(1)

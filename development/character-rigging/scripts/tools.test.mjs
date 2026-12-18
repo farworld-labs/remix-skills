@@ -116,3 +116,54 @@ test('coverage catches a mirrored limb placed on top of its partner', () => {
   mesh.visible = false
   assert.throws(check, /left, right/)
 })
+
+test('yaw follows paired shins and toes even with a deep tail and off-center boots', async () => {
+  const doc = new Document()
+  const mesh = doc.createMesh(),
+    buffer = doc.createBuffer()
+  const scene = doc.createScene(),
+    node = doc.createNode().setMesh(mesh)
+  scene.addChild(node)
+  for (const x of [-0.21, 0.21]) {
+    const points = new Float32Array([
+      x,
+      0,
+      -0.09,
+      x,
+      0,
+      0.28,
+      x,
+      0.25,
+      0.02,
+      x,
+      0.25,
+      -0.02,
+      0,
+      1,
+      -0.83,
+      0,
+      2,
+      0,
+    ])
+    mesh.addPrimitive(
+      doc
+        .createPrimitive()
+        .setAttribute(
+          'POSITION',
+          doc.createAccessor().setType('VEC3').setBuffer(buffer).setArray(points),
+        ),
+    )
+  }
+  const io = new NodeIO()
+  for (const degrees of [0, 90, 180, -90]) {
+    node.setRotation(
+      new T.Quaternion()
+        .setFromAxisAngle(new T.Vector3(0, 1, 0), (degrees * Math.PI) / 180)
+        .toArray(),
+    )
+    const bytes = await io.writeBinary(doc)
+    const { report } = await prepare(bytes)
+    assert.equal(report.yaw + degrees, 0)
+    assert.equal((await prepare(bytes, 1.9, 15)).report.yaw, 15)
+  }
+})

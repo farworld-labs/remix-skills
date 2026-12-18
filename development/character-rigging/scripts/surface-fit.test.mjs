@@ -168,3 +168,96 @@ test('the lowest hand vertices in the partial slice below the first arm section 
   }
   assert.ok(tips > 0)
 })
+
+async function clothed({ bridge = 0.012, tail = false, scale = 1 } = {}) {
+  const doc = await io.readBinary(await model({ scale }))
+  const mesh = doc.getRoot().listMeshes()[0]
+  const pos = mesh.listPrimitives()[0].getAttribute('POSITION')
+  for (let i = 0; i < pos.getCount(); i++) {
+    const [x, y, z] = pos.getElement(i, [])
+    if (x > 0 && y < 0.01) pos.setElement(i, [x, 0.012, z])
+  }
+  function patch(x, y, z, width, height, depth) {
+    const g = new T.BoxGeometry(width, height, depth).translate(x, y, z)
+    const xyz = g.toNonIndexed().attributes.position.array
+    mesh.addPrimitive(
+      doc
+        .createPrimitive()
+        .setAttribute(
+          'POSITION',
+          doc
+            .createAccessor()
+            .setType('VEC3')
+            .setBuffer(doc.getRoot().listBuffers()[0])
+            .setArray(xyz),
+        ),
+    )
+  }
+  for (const sign of [1, -1]) {
+    patch(0.46 * sign, 1.14, 0, 0.02, 0.07, 0.09)
+    patch(0.28 * sign, 1.11, 0, 0.31, bridge, 0.04)
+  }
+  if (tail) patch(0, 0.96, -0.2, 0.035, 0.04, 0.36)
+  return io.writeBinary(doc)
+}
+test('small interruptions and extra sleeve sections preserve the fit and ground both soles', async () => {
+  for (const scale of [0.64, 1.32]) {
+    const bytes = await fitFighter(await clothed({ scale }), 'auto')
+    const actor = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '')
+    checkFighter(T, actor)
+    const mixer = new T.AnimationMixer(actor.scene)
+    mixer.clipAction(actor.animations.find((c) => c.name === 'Idle_Loop')).play()
+    mixer.update(0)
+    actor.scene.updateMatrixWorld(true)
+    const mesh = actor.scene.getObjectsByProperty('isSkinnedMesh', true)[0]
+    const pos = mesh.geometry.attributes.position
+    const low = [Infinity, Infinity]
+    for (let i = 0; i < pos.count; i++) {
+      if (pos.getY(i) > 0.03 * scale) continue
+      const side = Number(pos.getX(i) > 0)
+      low[side] = Math.min(low[side], mesh.getVertexPosition(i, new T.Vector3()).y)
+    }
+    assert.ok(low.every((y) => Math.abs(y) < 0.00001 * scale))
+  }
+  await assert.rejects(fitFighter(await clothed({ bridge: 0.18 }), 'auto'), /separated arms/)
+})
+test('a rear projection stays with the pelvis across scales and map replay', async () => {
+  for (const scale of [0.5, 1.5]) {
+    const input = await clothed({ tail: true, scale })
+    const doc = await io.readBinary(input)
+    const fit = inferSurface(
+      doc
+        .getRoot()
+        .listNodes()
+        .find((n) => n.getMesh()),
+    )
+    assert.equal(fit.tail, true)
+    const bytes = await fitFighter(input, fit)
+    assert.deepEqual(bytes, await fitFighter(input, 'auto'))
+    const root = (await io.readBinary(bytes)).getRoot()
+    const part = root.listMeshes()[0].listPrimitives().at(-1)
+    const p = part.getAttribute('POSITION')
+    let checked = 0
+    for (let i = 0; i < p.getCount(); i++) {
+      if (p.getElement(i, [])[2] > -0.3 * scale) continue
+      const id = part.getAttribute('JOINTS_0').getElement(i, [])[0]
+      assert.equal(root.listSkins()[0].listJoints()[id].getName(), 'hips')
+      assert.equal(part.getAttribute('WEIGHTS_0').getElement(i, [])[0], 1)
+      checked++
+    }
+    assert.ok(checked > 0)
+  }
+})
+
+test('long-legged A poses keep distinct knees and the high kick recovers', async () => {
+  const doc = await io.readBinary(await model())
+  const pos = doc.getRoot().listMeshes()[0].listPrimitives()[0].getAttribute('POSITION')
+  for (let i = 0; i < pos.getCount(); i++) {
+    const [x, y, z] = pos.getElement(i, [])
+    const rise = y <= 0.87 ? y / 0.87 : (1.9 - y) / 1.03
+    pos.setElement(i, [x, y + 0.19 * rise, z])
+  }
+  const bytes = await fitFighter(await io.writeBinary(doc), 'auto')
+  const actor = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '')
+  checkFighter(T, actor)
+})
