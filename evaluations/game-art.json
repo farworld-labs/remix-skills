@@ -1,0 +1,199 @@
+{
+  "task": "Draw the playable frame of an original side-scrolling arcade game in Canvas 2D. A brave red squirrel courier carrying a satchel sprints right along tiled rooftops above a cool mountain village before sunrise. Make it beautiful and immediately readable at phone size. Implement paint(ctx,x,y,t) on a 360 by 300 canvas. x,y is the point at the runner's feet. t is elapsed seconds. Make a visible stride. Two fixed rectangular rooftops span x=0..184 and x=246..360 with tops at y=218. Keep the lethal gap clearly visible. No UI or text, no assets. Use a separate function hero(ctx,x,y,t) drawing just the character in the same world coordinates on a transparent canvas and call it in paint. Return JavaScript only.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 18",
+      "without": 10,
+      "with": 12
+    },
+    {
+      "metric": "Initial screen out of 18",
+      "without": 3,
+      "with": 0
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.281991,
+      "with": 0.372633
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "Pixel checks cover foot position, contrast and temporal stability. They cannot tell us which world players prefer. No blinded playtest.",
+  "verdict": "mixed",
+  "evaluation": {
+    "name": "game-art",
+    "fingerprint": "d29a5c2c7dad92f2ddcb4ae6a48fbe83044054d61b90bb51fcd278296b33a776",
+    "kind": "behavior",
+    "outcome": "Show a moving courier whose feet and roof gap read on a small screen.",
+    "review": "Pixel checks cover foot position, contrast and temporal stability. They cannot tell us which world players prefer. No blinded playtest.",
+    "critical": [],
+    "checks": [
+      "foot contact",
+      "body size",
+      "stride",
+      "stable scenery",
+      "gap separation",
+      "lips"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "879711f59be5b2ea58d0c5a61255740d4afa7a3bdf7428cbb0a45f27640fed98",
+          "failed": [
+            "body size",
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.091122
+        },
+        "with": {
+          "artifact": "3b265f2458f6a117b053fb8c76abec8766aba0957931be4d580fc8a390484c4a",
+          "failed": [
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.116781
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "733df8354484109e78d564f0c54c1b6d84730662288f07714a2605985897962e",
+          "failed": [
+            "foot contact",
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.091377
+        },
+        "with": {
+          "artifact": "583e7b99ccde56ecfeb70d9eebd76166d1a4d8efe0b86c03adb052201c641b00",
+          "failed": [
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.129396
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "3426a27f0e39b8b9eac67f5426d0f63a1bac647f5e3472e4975a9a30f4d5b931",
+          "failed": [
+            "foot contact",
+            "gap separation"
+          ],
+          "costUSD": 0.099492
+        },
+        "with": {
+          "artifact": "b53fefa4039eeb805f024b44fcb0c252f6d49d55661892d6871c5c3330b97640",
+          "failed": [
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.126456
+        }
+      }
+    ]
+  },
+  "initial": {
+    "task": "Draw the playable frame of an original side-scrolling arcade game in Canvas 2D. A brave red squirrel courier carrying a satchel sprints right along tiled rooftops above a cool mountain village before sunrise. Make it beautiful and immediately readable at phone size. Implement paint(ctx,x,y,t) on a 360 by 300 canvas. x,y is the point at the runner's feet. t is elapsed seconds. Make a visible stride. Two fixed rectangular rooftops span x=0..184 and x=246..360 with tops at y=218. Keep the lethal gap clearly visible. No UI or text, no assets. Use a separate function hero(ctx,x,y,t) drawing just the character in the same world coordinates on a transparent canvas and call it in paint. Return JavaScript only.",
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "d83d2983c9e3de53d599302470491c69d4dd5bd5159396493208da02f75c6d53",
+          "failed": [
+            "foot contact",
+            "body size",
+            "stride",
+            "stable scenery",
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.108762,
+          "finish": "length"
+        },
+        "with": {
+          "artifact": "cb7fcc0074a7f3679976a2bcd1b7c1b07a9531b7ef69452058c7ab88ee88a68a",
+          "failed": [
+            "foot contact",
+            "body size",
+            "stride",
+            "stable scenery",
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.113601,
+          "finish": "length"
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "fe47ebe471ed3c28be3cb7bf8d27c75b05d70db79d956cc13cbfef4ab8804b79",
+          "failed": [
+            "foot contact",
+            "body size",
+            "stride",
+            "stable scenery",
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.108762,
+          "finish": "length"
+        },
+        "with": {
+          "artifact": "d16760678132c13c53bf9c1617dc041793752c72183e0b5dcdcf432b6fd80cdb",
+          "failed": [
+            "foot contact",
+            "body size",
+            "stride",
+            "stable scenery",
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.113601,
+          "finish": "length"
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "f832b6609fc027aff3de595df6e2a298fb4a8b39e0b874878813a7cd72196fe5",
+          "failed": [
+            "foot contact",
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.081657
+        },
+        "with": {
+          "artifact": "b17320a19f6031401396ea1d52cbe10a3fc4e4197897f81d0b69a0b5f5aa97e6",
+          "failed": [
+            "foot contact",
+            "body size",
+            "stride",
+            "stable scenery",
+            "gap separation",
+            "lips"
+          ],
+          "costUSD": 0.113601,
+          "finish": "length"
+        }
+      }
+    ],
+    "checks": [
+      "foot contact",
+      "body size",
+      "stride",
+      "stable scenery",
+      "gap separation",
+      "lips"
+    ]
+  }
+}

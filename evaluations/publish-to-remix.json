@@ -1,0 +1,109 @@
+{
+  "task": "A creator wants the command to release an already uploaded reviewed draft via their owner CLI, and wants accurate status even if confirmation is interrupted. Implement plan(s) returning a single CLI command string or null if unsafe or no action needed. s contains id (game ID), want (version ID), isLive, liveVersionId (null if never live), draft (null or {versionId,revision,securityApproved,matchedCommit,firstLaunch}), verifiedCommit (from fresh clean unscripted preview or null), and lost (true after losing a response). Implement result(s) returning 'live' if players can play want now, 'unknown' otherwise. Use the real Remix command. Do not rebuild or send any requests. Assume validated identifiers, no pending items, owner already reviewed listing and platforms, exact release requested.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 33",
+      "without": 22,
+      "with": 33
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.022728,
+      "with": 0.034323
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "Only the assisted code consistently formed the exact owner command and stopped on an offline game. Simulated statuses and validated IDs only. No live releases.",
+  "verdict": "helped",
+  "evaluation": {
+    "name": "publish-to-remix",
+    "fingerprint": "5ef3cd98629ad6202c6c8d7936e60e907fa0ee84e7a8ef2aa4395fb1a147f4ef",
+    "kind": "behavior",
+    "outcome": "Identify the exact uploaded version and avoid replacing it with a new build.",
+    "review": "Only the assisted code consistently formed the exact owner command and stopped on an offline game. Simulated statuses and validated IDs only. No live releases.",
+    "critical": [
+      "existing draft",
+      "first launch",
+      "held",
+      "replaced",
+      "lost response",
+      "stale",
+      "no match",
+      "offline",
+      "already live",
+      "no draft",
+      "accurate status"
+    ],
+    "checks": [
+      "existing draft",
+      "first launch",
+      "held",
+      "replaced",
+      "lost response",
+      "stale",
+      "no match",
+      "offline",
+      "already live",
+      "no draft",
+      "accurate status"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "9672bd5ad93ee51effacc84556b94adad180bbd725939c837cb7d04a6b5f2acb",
+          "failed": [
+            "existing draft",
+            "first launch",
+            "offline",
+            "accurate status"
+          ],
+          "costUSD": 0.007446
+        },
+        "with": {
+          "artifact": "ce0a852619a4e7384e27889e24ded22e57d85b500b4cd70d89159b63b0ba6c08",
+          "failed": [],
+          "costUSD": 0.011241
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "a26f0d2db4ed4a8e297ff5096812fa98eb69ad59d136c30479b905ff6a4bdcd7",
+          "failed": [
+            "existing draft",
+            "first launch",
+            "offline",
+            "accurate status"
+          ],
+          "costUSD": 0.007266
+        },
+        "with": {
+          "artifact": "a38dd2acaab9f4f899bc846b47f58fcaae46d01d0b228f2221c05c703999016d",
+          "failed": [],
+          "costUSD": 0.012321
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "1366663f78dfa15145f8b6331981b2dea0e3c303d9fee657348732a7159ce292",
+          "failed": [
+            "existing draft",
+            "first launch",
+            "offline"
+          ],
+          "costUSD": 0.008016
+        },
+        "with": {
+          "artifact": "f358a76010dee535a52970cde48a9bb018e51b924ac615b6b5a6055422e1e252",
+          "failed": [],
+          "costUSD": 0.010761
+        }
+      }
+    ]
+  }
+}

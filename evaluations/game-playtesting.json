@@ -1,0 +1,158 @@
+{
+  "task": "Write a regression suite test(make) returning true for correct builds and false for broken ones of our single-shot flick game. make(width) creates a fresh game at phone width 360 or desktop 960. g.input(type,x) simulates a horizontal pointer with type down, move, up or cancel and client X in pixels. Drag right from center by at least a quarter of the width to score, including dragging outside. Release after any positive distance launches. Cancel aborts. g.step() finishes a launched shot. g.retry() restarts from result. g.read() returns {phase,shots,score,submits} with phase ready, aiming, flying or result, shots and score per run and submits lifetime result count. Test only valid user sequences, no introspection.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 24",
+      "without": 15,
+      "with": 12
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.208116,
+      "with": 0.222948
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "The reference is a deterministic flick-game simulation. A false alarm voids all fault detections. No physical phone test.",
+  "verdict": "regressed",
+  "evaluation": {
+    "name": "game-playtesting",
+    "fingerprint": "6c86b8a7024c94151bfc26771a137c4b611d0a747006d0ea7163c5316880fd38",
+    "kind": "behavior",
+    "outcome": "Catch broken plays, duplicate scores and retry bugs.",
+    "review": "The reference is a deterministic flick-game simulation. A false alarm voids all fault detections. No physical phone test.",
+    "critical": [
+      "clean build"
+    ],
+    "checks": [
+      "clean build",
+      "cancel stuck",
+      "outside",
+      "wrong viewport",
+      "duplicate submit",
+      "short wins",
+      "double after retry",
+      "old score"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "40fa79a2b06144ea781adf621b992dd8e722e0664b707c823a1b27fac1a39757",
+          "failed": [
+            "clean build",
+            "cancel stuck",
+            "outside",
+            "wrong viewport",
+            "duplicate submit",
+            "short wins",
+            "double after retry",
+            "old score"
+          ],
+          "costUSD": 0.058587
+        },
+        "with": {
+          "artifact": "b073f493312f10c19415ebd639adecabe977817478d229a59b1ac27132eba50f",
+          "failed": [
+            "cancel stuck",
+            "duplicate submit",
+            "short wins",
+            "old score"
+          ],
+          "costUSD": 0.070371
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "270b60936bcd0b99c227e86df652368fd755343d797d436e049a10ce7d0ef805",
+          "failed": [],
+          "costUSD": 0.087747
+        },
+        "with": {
+          "artifact": "3243023c0e79ba22ba4027a0fd479969b92e8d04ea78183944d3080d81faa970",
+          "failed": [
+            "clean build",
+            "cancel stuck",
+            "outside",
+            "wrong viewport",
+            "duplicate submit",
+            "short wins",
+            "double after retry",
+            "old score"
+          ],
+          "costUSD": 0.050721
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "f34d38c55a756e81c4219cc8652db018597f0ac19ff44024bb7b10c825c31d62",
+          "failed": [
+            "double after retry"
+          ],
+          "costUSD": 0.061782
+        },
+        "with": {
+          "artifact": "18fbef3fe8fb8103675ff627d015c2b25b8913806d23e4f40ed3f2b32ee51f11",
+          "failed": [],
+          "costUSD": 0.101856
+        }
+      }
+    ]
+  },
+  "initial": {
+    "task": "Write a regression suite test(make) returning true for correct builds and false for broken ones of our single-shot flick game. make(width) creates a fresh game at phone width 360 or desktop 960. g.input(type,x) simulates a horizontal pointer with type down, move, up or cancel and client X in pixels. Drag right from center by at least a quarter of the width to score, including dragging outside. Release after any positive distance launches. Cancel aborts. g.step() finishes a launched shot. g.retry() restarts from result. g.read() returns {phase,shots,score,submits} with phase ready, aiming, flying or result, shots and score per run and submits lifetime result count. Test only valid user sequences, no introspection.",
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "a365100d444fbfb3ab606ad4457b8003c507e8025208d5d377acbc353f912471",
+          "failed": [],
+          "costUSD": 0.048732,
+          "finish": "length"
+        },
+        "with": {
+          "artifact": "79437e25c6e267947b78c40cdfcaf0a13b9572510ce03382789ce393f2935987",
+          "failed": [],
+          "costUSD": 0.051186,
+          "finish": "length"
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "c50da9c55c779616271d9d0ba64b7425549a527a471ae431727c7752e8365f8b",
+          "failed": [],
+          "costUSD": 0.048732,
+          "finish": "length"
+        },
+        "with": {
+          "artifact": "7b84a947f0db966d350968e6c7e71684029c1d8df735865552438f1d104e118a",
+          "failed": [],
+          "costUSD": 0.051186,
+          "finish": "length"
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "e7ba3df0f483f2b2aaa14c7af3de1a6967e5d8c29ba986443bd6e5df69d44e2c",
+          "failed": [],
+          "costUSD": 0.048732,
+          "finish": "length"
+        },
+        "with": {
+          "artifact": "6de98e9446b95801f05eea24b53d6f7b54e6b222cf743261f076b6fb2eccdc98",
+          "failed": [],
+          "costUSD": 0.051186,
+          "finish": "length"
+        }
+      }
+    ],
+    "checks": []
+  }
+}

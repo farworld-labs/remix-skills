@@ -1,32 +1,34 @@
 {
   "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
-  "paths": ["./game-design", "./development", "./multiplayer", "./publishing", "./growth"],
+  "paths": [
+    "./development",
+    "./publishing",
+    "./growth"
+  ],
   "notGrouped": "bottom",
   "groupings": [
     {
-      "title": "Game Design",
-      "description": "Design the world, build a repeatable loop and tune movement.",
-      "skills": ["core-game-loop", "game-art", "game-feel", "difficulty-balancing", "game-onboarding"]
-    },
-    {
       "title": "Development",
-      "description": "Rig a character, fix dropped touches and track down frame stalls.",
-      "skills": ["character-rigging", "mobile-controls", "game-performance"]
-    },
-    {
-      "title": "Multiplayer",
-      "description": "Build shared rooms and test reconnects, contested moves and synchronization.",
-      "skills": ["multiplayer-rooms", "multiplayer-testing"]
+      "description": "Fit 3D fighters and route simultaneous touch input.",
+      "skills": [
+        "character-rigging",
+        "mobile-controls"
+      ]
     },
     {
       "title": "Publishing",
-      "description": "Playtest a build, prepare its store page and verify the version players get.",
-      "skills": ["game-playtesting", "game-store-listing", "publish-to-remix"]
+      "description": "Check staged changes and request an exact release.",
+      "skills": [
+        "game-store-listing",
+        "publish-to-remix"
+      ]
     },
     {
       "title": "Growth",
-      "description": "Give players a reason to try again with fair leaderboard rankings.",
-      "skills": ["game-leaderboards"]
+      "description": "Record a fair time trial.",
+      "skills": [
+        "game-leaderboards"
+      ]
     },
     {
       "title": "Retired names",

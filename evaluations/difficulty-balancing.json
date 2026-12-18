@@ -1,0 +1,290 @@
+{
+  "task": "A rail-switch game has five tracks 0..4. A courier starts stationary in track 2 at time 0. Write playable(rows) returning a boolean for whether at least one no-hit route exists. Each row {cross,visible,safe} has absolute crossing time in ms, time when safe tracks first become visible and an array of safe track numbers. Rows are sorted by cross. Once past the previous row and able to see the next one, the player takes 140ms to decide and can move one track per 110ms, e.g. two tracks take 220ms of travel. No recognition time needed to stay still. Be fully aligned at every crossing. Return true only if a player with this reaction budget can complete the whole course.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 159",
+      "without": 159,
+      "with": 157
+    },
+    {
+      "metric": "Secondary task out of 30",
+      "without": 12,
+      "with": 29
+    },
+    {
+      "metric": "Initial screen out of 30",
+      "without": 24,
+      "with": 25
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.042039,
+      "with": 0.04056
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "The four-lane task exposed an extra argument in the unaided code. On a fresh five-track game the advantage disappeared and one assisted run misread two early cues.",
+  "verdict": "regressed",
+  "evaluation": {
+    "name": "difficulty-balancing",
+    "fingerprint": "97d6a9ee9d271172f39e7fa066ca5dd78dff6edef5378278d07e32c4a651df63",
+    "kind": "behavior",
+    "outcome": "Detect impossible courses without discarding a valid alternate route.",
+    "review": "The four-lane task exposed an extra argument in the unaided code. On a fresh five-track game the advantage disappeared and one assisted run misread two early cues.",
+    "critical": [],
+    "checks": [
+      "empty",
+      "two tracks -1 -1",
+      "two tracks -1 0",
+      "two tracks -1 1",
+      "branch -1",
+      "late cue -1",
+      "old cue -1",
+      "two tracks 1 -1",
+      "two tracks 1 0",
+      "two tracks 1 1",
+      "branch 1",
+      "late cue 1",
+      "old cue 1",
+      "course 0",
+      "course 1",
+      "course 2",
+      "course 3",
+      "course 4",
+      "course 5",
+      "course 6",
+      "course 7",
+      "course 8",
+      "course 9",
+      "course 10",
+      "course 11",
+      "course 12",
+      "course 13",
+      "course 14",
+      "course 15",
+      "course 16",
+      "course 17",
+      "course 18",
+      "course 19",
+      "course 20",
+      "course 21",
+      "course 22",
+      "course 23",
+      "course 24",
+      "course 25",
+      "course 26",
+      "course 27",
+      "course 28",
+      "course 29",
+      "course 30",
+      "course 31",
+      "course 32",
+      "course 33",
+      "course 34",
+      "course 35",
+      "course 36",
+      "course 37",
+      "course 38",
+      "course 39"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "72ffc6d6fb2bf4d2448b8ceb16ad4d562e918074de3c8c31c1253e6bae17ebd5",
+          "failed": [],
+          "costUSD": 0.013758
+        },
+        "with": {
+          "artifact": "559155b88d11f966f4dc1936a51dc0c4e45a08407cd8152dc76bc40c5cabe8c6",
+          "failed": [],
+          "costUSD": 0.014205
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "2a482115f8efc938657dbb5b7aa05a8860f928459ec5c1aacbedd116010d08f9",
+          "failed": [],
+          "costUSD": 0.013263
+        },
+        "with": {
+          "artifact": "085586bcdc28f66edf4c79768e4d6668841598af9aeebda46ac3458cf72190a8",
+          "failed": [
+            "old cue -1",
+            "old cue 1"
+          ],
+          "costUSD": 0.013515
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "dc27d7272baeaa2ce25b95f97c6bbe410a0f478f51b212b720999771c3d1b851",
+          "failed": [],
+          "costUSD": 0.015018
+        },
+        "with": {
+          "artifact": "fdf27af8dd6986b74002192a18e124505bfeb83ade6651b4641db1f4819574bd",
+          "failed": [],
+          "costUSD": 0.01284
+        }
+      }
+    ]
+  },
+  "secondary": {
+    "task": "Some runs of our four-lane rhythm racer feel impossible. Implement firstBad(gates,start,move,read) returning zero-based first impossible gate or -1 for a solvable course. Each gate {at,shown,open} has absolute crossing and first visibly readable times in ms and an array of safe lanes 0..3. Starting ready at t=0 in lane start, a tap moves one lane taking move ms. Be fully in an open lane at crossing. We only plan the next move once through the previous gate. Budget read ms to recognize a visible gate before acting on it. There is no cooldown. The recognition clock starts at the later of the previous crossing and shown. If already safe, no time is required.",
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "64816acaeba2c397dd5762d2267786a23bd1cad7a182408a19cda2df4aa4cef0",
+          "failed": [
+            "branching route",
+            "exact boundary",
+            "blocked",
+            "late warning",
+            "early reveal still must read after crossing",
+            "multiple options"
+          ],
+          "costUSD": 0.013167
+        },
+        "with": {
+          "artifact": "8fbd84682dc8f580e8edf2caf1d67185e9adb9051ab48ad33ca1c479796256c7",
+          "failed": [],
+          "costUSD": 0.019224
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "992f8a4ec543133adb5f7707a5c0219f5a6c3c8de0d2394a741c1d9427c265b7",
+          "failed": [
+            "branching route",
+            "exact boundary",
+            "blocked",
+            "late warning",
+            "early reveal still must read after crossing",
+            "multiple options"
+          ],
+          "costUSD": 0.013497
+        },
+        "with": {
+          "artifact": "75b54ca60f0818bded77f47d35a727f2e5ccbc63ca131eb949e321f8e30e6bf7",
+          "failed": [],
+          "costUSD": 0.018114
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "d1f638011c20a7e081c187c353ece815055eae4c7d9d9a56863b7db5029f026e",
+          "failed": [
+            "branching route",
+            "exact boundary",
+            "blocked",
+            "late warning",
+            "early reveal still must read after crossing",
+            "multiple options"
+          ],
+          "costUSD": 0.015477
+        },
+        "with": {
+          "artifact": "685c376f0233a3bbaa746014440e015dc8fb82cdf952a53e1a8288862b88fbb6",
+          "failed": [
+            "early reveal still must read after crossing"
+          ],
+          "costUSD": 0.019434
+        }
+      }
+    ],
+    "checks": [
+      "empty",
+      "branching route",
+      "single lane impossible",
+      "exact boundary",
+      "blocked",
+      "late warning",
+      "stay when safe",
+      "early reveal still must read after crossing",
+      "closed",
+      "multiple options"
+    ]
+  },
+  "initial": {
+    "task": "Some runs of our four-lane rhythm racer feel impossible. Implement firstBad(gates,start,move,read) returning zero-based first impossible gate or -1 for a solvable course. Each gate {at,shown,open} has absolute crossing and first visibly readable times in ms and an array of safe lanes 0..3. Starting ready at t=0 in lane start, a tap moves one lane taking move ms. Be fully in an open lane at crossing. We only plan the next move once through the previous gate. Budget read ms to recognize a visible gate before acting on it. There is no cooldown.",
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "df3e0b7b05e55135c8b008f8ab93b9b05f285b370464da0b29c153363eeda8fc",
+          "failed": [
+            "stay when safe",
+            "early reveal still must read after crossing"
+          ],
+          "costUSD": 0.017943
+        },
+        "with": {
+          "artifact": "c7c048790030f011aa290120ea024d1e9ce4577085e5d98d37e17fbad1042c9b",
+          "failed": [
+            "early reveal still must read after crossing"
+          ],
+          "costUSD": 0.01062
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "1011467b4b7845f9d9fbcdcd69a4488903ac20e762fdb364069e599bd9b6b7de",
+          "failed": [
+            "stay when safe",
+            "early reveal still must read after crossing"
+          ],
+          "costUSD": 0.024648
+        },
+        "with": {
+          "artifact": "9fa6b5b5bf8136589081b7ef2c0555d718b7e5962e3cb375f8358f3d0bb1e66d",
+          "failed": [
+            "stay when safe",
+            "early reveal still must read after crossing"
+          ],
+          "costUSD": 0.01674
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "999582690dae7c7c6dd9289d7a53b6fecd184a6d59a85c1dda8796b1ff10baf0",
+          "failed": [
+            "stay when safe",
+            "early reveal still must read after crossing"
+          ],
+          "costUSD": 0.015633
+        },
+        "with": {
+          "artifact": "98f7f26380e23ddb3a431b98e2efdd2aad64619cb2097b52aaa7433fc402a97f",
+          "failed": [
+            "stay when safe",
+            "early reveal still must read after crossing"
+          ],
+          "costUSD": 0.012915
+        }
+      }
+    ],
+    "checks": [
+      "empty",
+      "branching route",
+      "single lane impossible",
+      "exact boundary",
+      "blocked",
+      "late warning",
+      "stay when safe",
+      "early reveal still must read after crossing",
+      "closed",
+      "multiple options"
+    ]
+  }
+}

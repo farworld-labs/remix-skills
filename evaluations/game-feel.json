@@ -1,0 +1,165 @@
+{
+  "task": "Write the platformer simulation step tick(s,dt,press,roofs) for our rooftop runner. Players report sticky ledges, late jumps and missed landings at low FPS. s has x,y of the feet (down positive), vx,vy in px/s, grounded boolean, and launches count. Mutate s in place and keep extra fields on it if needed. Input press is true while the one jump button is held. dt is seconds. Each one-way roof has left,right,top in pixels. Horizontal movement is vx*dt, gravity is 800 px/s² and jump speed is 300 px/s. Use semi-implicit Euler, point feet and no horizontal acceleration. Grounded characters can run off a roof. Keep movement predictable from 30 to 120 Hz. Make jumping forgiving around the edges and when landing, without allowing extra jumps. Never pull a falling character through the wall. Also implement follow(cameraX,targetX,dt) returning the smoothed camera X with half-life 0.15 seconds.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 63",
+      "without": 60,
+      "with": 63
+    },
+    {
+      "metric": "Secondary task out of 39",
+      "without": 38,
+      "with": 39
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.064185,
+      "with": 0.09576
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "All three complete runner tests fixed one missed-edge case. The overall gain was small. The earlier full-game demo also found a late jump benefit on one build.",
+  "verdict": "mixed",
+  "evaluation": {
+    "name": "game-feel",
+    "fingerprint": "66611cdb519c6f64bfe1184fad801376ad14ff60f50fa7f1729bad0e0d6f04d9",
+    "kind": "behavior",
+    "outcome": "Avoid sticking to walls when falling just outside a ledge.",
+    "review": "All three complete runner tests fixed one missed-edge case. The overall gain was small. The earlier full-game demo also found a late jump benefit on one build.",
+    "critical": [],
+    "checks": [
+      "late 30",
+      "miss 30",
+      "air repeat 30",
+      "early 30",
+      "hold 30",
+      "camera 30",
+      "late 60",
+      "miss 60",
+      "air repeat 60",
+      "early 60",
+      "hold 60",
+      "camera 60",
+      "late 120",
+      "miss 120",
+      "air repeat 120",
+      "early 120",
+      "hold 120",
+      "camera 120",
+      "fell beside ledge",
+      "hit platform",
+      "below roof"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "036ca88036cfe6b8e10ab620c71b79cb9208b66dfb3f9c379d8f541a05a92c1f",
+          "failed": [
+            "fell beside ledge"
+          ],
+          "costUSD": 0.02004
+        },
+        "with": {
+          "artifact": "971410cd0a09d222a73ebb4d5f1df1416e0da22f837cc3465cb6d47e1e183465",
+          "failed": [],
+          "costUSD": 0.032475
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "2a7de331ec514d8d2e125393719955ec9fdbcb181e87d8f376472c2c2b8150aa",
+          "failed": [
+            "fell beside ledge"
+          ],
+          "costUSD": 0.02403
+        },
+        "with": {
+          "artifact": "b285f0c76f99bbc1fea35dc45febee092e4094e9a6271702c55e8570f0235567",
+          "failed": [],
+          "costUSD": 0.03261
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "17c63f3dfc7a873493b9ced04386145816204a6a4902158de4d7fab100455727",
+          "failed": [
+            "fell beside ledge"
+          ],
+          "costUSD": 0.020115
+        },
+        "with": {
+          "artifact": "b4358ec5b8f922c4cf1b1879c56239e6d5f350d6a26be3979b243c60be40b42a",
+          "failed": [],
+          "costUSD": 0.030675
+        }
+      }
+    ]
+  },
+  "secondary": {
+    "task": "Our bouncing courier feels unfair near platform edges. Implement jump(dt,s,e) returning new state {grace,buffer,launch} each tick. Durations are seconds, dt is elapsed since last sample, initially grace and buffer zero. e has booleans down (fresh press), ground (feet on a valid platform now), left (just walked off this tick), reset (respawn or suspend). Aim for 90 ms late and 100 ms early forgiveness. Also implement lands(x0,y0,x1,y1,l,r,top) for a point at the feet moving in screen space from 0 to 1 against a one-way platform spanning inclusive l..r at y=top. Players sometimes get pulled through the side at low frame rates.",
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "3255d53e9a3d9c771736f6cd403171451a6b38bef68733b1066af8af3a426379",
+          "failed": [],
+          "costUSD": 0.014616
+        },
+        "with": {
+          "artifact": "7f018e05c90b3f78acb376b5ed5b5b9e0457d59919b089a741ebc7d0c7fae07b",
+          "failed": [],
+          "costUSD": 0.019536
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "191179a5b378f3c4d2537f0af39186f5e0a7fd52ed23716884ae124e2b0481b0",
+          "failed": [
+            "late forgiveness"
+          ],
+          "costUSD": 0.015501
+        },
+        "with": {
+          "artifact": "946fff07596c673371558df01867f36c9085bc40a0d9fa1e812c95208ad26962",
+          "failed": [],
+          "costUSD": 0.019161
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "4070237ec72903203e70f73e676f976be49fa9f9d9023195e06bfec67734d60a",
+          "failed": [],
+          "costUSD": 0.011226
+        },
+        "with": {
+          "artifact": "1930c432ce93db03cea5e27ad452f9582f3120a5303db3bc5d4a05f93a2347c6",
+          "failed": [],
+          "costUSD": 0.018531
+        }
+      }
+    ],
+    "checks": [
+      "normal launch",
+      "late forgiveness",
+      "too late",
+      "second air press",
+      "early on landing",
+      "expired",
+      "suspend",
+      "held",
+      "land",
+      "underside",
+      "missed edge",
+      "fast crossing",
+      "below platform"
+    ]
+  }
+}

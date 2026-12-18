@@ -1,0 +1,130 @@
+{
+  "task": "Our game store listing editor needs a safe review before we undo one bad staged field in Remix. Implement review(s,field) returning {losses,command,approved} where losses is an array of field names whose staged changes will be discarded, command is the exact owner CLI command to request the undo or null when unavailable, approved is whether moderation for field is known approved. s has game, current, proposed, changedFields, undoableFields, moderation (map field to status string). Supported fields are description, trailers.mobile and trailers.desktop. The UI labels a lost cover with its field plus .cover, for example trailers.mobile.cover. Only recommend undo when available, even if public and staged values are identical. No network actions.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 45",
+      "without": 21,
+      "with": 45
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.034839,
+      "with": 0.027
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "The skill supplied missing undo semantics and command names. Tests use a simplified review view model. They do not measure copy quality or live moderation.",
+  "verdict": "helped",
+  "evaluation": {
+    "name": "game-store-listing",
+    "fingerprint": "2d2a7743485b646afe112836bd326cbd1f7a46509edaeb839ec0025245d2c361",
+    "kind": "behavior",
+    "outcome": "Show which staged fields and covers a creator would lose before undo.",
+    "review": "The skill supplied missing undo semantics and command names. Tests use a simplified review view model. They do not measure copy quality or live moderation.",
+    "critical": [
+      "visible approval",
+      "visible losses",
+      "visible command",
+      "no change approval",
+      "no change losses",
+      "no change command",
+      "unavailable approval",
+      "unavailable losses",
+      "unavailable command",
+      "cover approval",
+      "cover losses",
+      "cover command",
+      "desktop approval",
+      "desktop losses",
+      "desktop command"
+    ],
+    "checks": [
+      "visible approval",
+      "visible losses",
+      "visible command",
+      "no change approval",
+      "no change losses",
+      "no change command",
+      "unavailable approval",
+      "unavailable losses",
+      "unavailable command",
+      "cover approval",
+      "cover losses",
+      "cover command",
+      "desktop approval",
+      "desktop losses",
+      "desktop command"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "71f16dab693331be98798b6b25e74909d2cd63d88be0362bac3525403906bea4",
+          "failed": [
+            "visible losses",
+            "visible command",
+            "no change losses",
+            "no change command",
+            "cover losses",
+            "cover command",
+            "desktop losses",
+            "desktop command"
+          ],
+          "costUSD": 0.011508
+        },
+        "with": {
+          "artifact": "4e6047f1932e5ad5e60964d0f93af47dd15850f34349d3042de2710bbb6225fe",
+          "failed": [],
+          "costUSD": 0.00891
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "20856116f5e499cce0f97c57795a0be72d852e65f392620e12cfa3a5109aa881",
+          "failed": [
+            "visible losses",
+            "visible command",
+            "no change losses",
+            "no change command",
+            "cover losses",
+            "cover command",
+            "desktop losses",
+            "desktop command"
+          ],
+          "costUSD": 0.007548
+        },
+        "with": {
+          "artifact": "f527eaf7c5aceea345152f71ca1344d0bd859ad1297f7074a79a63702e5668ba",
+          "failed": [],
+          "costUSD": 0.00912
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "8d9ed18564a3f52629afa24918c704c4be81cec6a6623d6c9da677bcd66a2e8c",
+          "failed": [
+            "visible losses",
+            "visible command",
+            "no change losses",
+            "no change command",
+            "cover losses",
+            "cover command",
+            "desktop losses",
+            "desktop command"
+          ],
+          "costUSD": 0.015783
+        },
+        "with": {
+          "artifact": "cf2688673a64c11a892141320ea336ba719c0b0e0b4485c8e1b1f6043ba97d5d",
+          "failed": [],
+          "costUSD": 0.00897
+        }
+      }
+    ]
+  }
+}

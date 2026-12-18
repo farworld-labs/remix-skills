@@ -1,61 +1,43 @@
 # Game development skills by Remix
 
-Teach your coding agent how to draw a memorable world, make a jump feel fair, reproduce a multiplayer bug or check which version players can actually play.
+Each installable skill has a specific result we could reproduce. The [comparison report](evaluations/README.md) includes failed attempts, tradeoffs and tasks where an unaided agent did just as well.
 
-Each folder is a standalone agent skill. Most work with your existing engine and require no account. Skills that use Remix label those steps explicitly. Connecting an account, inviting players, spending credits and publishing each require the creator’s permission.
+| Installable skill | What we tested | Evidence |
+| --- | --- | --- |
+| [character-rigging](development/character-rigging/SKILL.md) | Reduce severe stretching while preserving a planted high kick and a recovering flip. | [Results](evaluations/character-rigging.json) |
+| [mobile-controls](development/mobile-controls/SKILL.md) | Keep taps outside a letterboxed playfield from triggering a shot. | [Results](evaluations/mobile-controls.json) |
+| [game-store-listing](publishing/game-store-listing/SKILL.md) | Show which staged fields and covers a creator would lose before undo. | [Results](evaluations/game-store-listing.json) |
+| [publish-to-remix](publishing/publish-to-remix/SKILL.md) | Identify the exact uploaded version and avoid replacing it with a new build. | [Results](evaluations/publish-to-remix.json) |
+| [game-leaderboards](growth/game-leaderboards/SKILL.md) | Preserve lap times and prevent a retry from recording a second result. | [Results](evaluations/game-leaderboards.json) |
 
 ## Install
 
-From your game project, browse the skills and choose which to install.
+Use the skill that matches your task. List the available skills or install one from your game project.
 
 ```sh
-npx skills add farworld-labs/remix-skills
+npx skills add farworld-labs/remix-skills --list
+npx skills add farworld-labs/remix-skills --skill character-rigging
 ```
 
-To start with just the game feel skill, run this instead.
+> Use $character-rigging to fit my standing character. Preserve the original mesh. Show the guard, high kick and backflip in the game. Check both wrists and the supporting foot.
 
-```sh
-npx skills add farworld-labs/remix-skills --skill game-feel
-```
+The [3D walkthrough](development/character-rigging/references/workflow.md) covers preparation and testing. [Automatic fitting](development/character-rigging/references/fighter.md) works best with visible gaps between limbs in a symmetric A pose.
 
-Use `--list` to preview the available skills without installing them. You can also clone this repository and point your agent directly at any SKILL.md. Keep the examples beside it.
+Connecting to Remix, inviting players, spending credits and publishing each require permission. Public game discovery tools cannot edit or publish games.
 
-## Try it
+## Reference guides
 
-Start a new conversation with the game feel skill installed.
+These topics are still available to read. Their comparisons were inconclusive, showed drawbacks or need player review. The folders retain their examples. They no longer appear in a fresh install. Existing local copies stay in place.
 
-> Use $game-feel. Players miss jumps just after leaving a ledge. Trace the input and landing rules. Test the smallest change at 30, 60 and 120 Hz. Keep the current engine and show me how you ruled out double jumps.
-
-For a visual pass, install `game-art` and try this request.
-
-> Use $game-art to make my game feel like a miniature world built from painted tin. Keep the controls and physics unchanged. Show the same moment before and after at phone size.
-
-For a 3D character, try `npx skills add farworld-labs/remix-skills --skill character-rigging`.
-
-> Use $character-rigging. Turn my character reference into a playable 3D fighter. Ask before paid jobs. Check the model, add a kick and a backflip, then show the real game responding to touch and keyboard. Verify the kick extends, the flip goes upside down and the feet land.
-
-The [3D walkthrough](development/character-rigging/references/workflow.md) includes model preparation, a Three.js controller and browser tests. For a single-mesh or segmented humanoid in a symmetric A pose, [automatic fitting](development/character-rigging/references/fighter.md) estimates joints and weights directly from the model. The controller and browser check also work with existing rigs.
-
-If you use [Remix](https://remix.gg), the testing, multiplayer and publishing skills include commands for the creator CLI and authenticated creator MCP. The public game discovery tools cannot edit or publish games.
-
-## Choose a skill
-
-| When you notice | Try |
-| --- | --- |
-| The prototype runs but players have no reason to replay | [Core game loop](game-design/core-game-loop/SKILL.md) |
-| The game plays well but still looks like a prototype | [Game art](game-design/game-art/SKILL.md) |
-| The camera drifts or jumps feel late | [Game feel](game-design/game-feel/SKILL.md) |
-| A procedural level sometimes has no solution | [Difficulty balancing](game-design/difficulty-balancing/SKILL.md) |
-| Players leave before discovering the main mechanic | [Onboarding](game-design/game-onboarding/SKILL.md) |
-| A 3D character needs a skeleton or new moves | [Character rigging](development/character-rigging/SKILL.md) |
-| A second finger interrupts movement | [Mobile controls](development/mobile-controls/SKILL.md) |
-| The frame rate looks fine on average but play stutters | [Performance](development/game-performance/SKILL.md) |
-| Friends need a shared match with reconnects | [Multiplayer rooms](multiplayer/multiplayer-rooms/SKILL.md) |
-| Two players see different outcomes | [Multiplayer testing](multiplayer/multiplayer-testing/SKILL.md) |
-| A fix needs a reproducible playthrough | [Game playtesting](publishing/game-playtesting/SKILL.md) |
-| A faster lap gets a worse rank | [Leaderboards](growth/game-leaderboards/SKILL.md) |
-| Your store page doesn't show what makes a round fun | [Store listing](publishing/game-store-listing/SKILL.md) |
-| You want to release an existing draft or verify a launch | [Publish to Remix](publishing/publish-to-remix/SKILL.md) |
+- [core-game-loop](game-design/core-game-loop/GUIDE.md) — Restart and duplicate handling remain unreliable. A scripted policy cannot establish replay value.
+- [game-art](game-design/game-art/GUIDE.md) — Pixel checks cover foot position, contrast and temporal stability. They cannot tell us which world players prefer. No blinded playtest.
+- [game-feel](game-design/game-feel/GUIDE.md) — All three complete runner tests fixed one missed-edge case. The overall gain was small. The earlier full-game demo also found a late jump benefit on one build.
+- [difficulty-balancing](game-design/difficulty-balancing/GUIDE.md) — The four-lane task exposed an extra argument in the unaided code. On a fresh five-track game the advantage disappeared and one assisted run misread two early cues.
+- [game-onboarding](game-design/game-onboarding/GUIDE.md) — Mixed tutorial and recovery behavior. We have no evidence of player comprehension.
+- [game-performance](development/game-performance/GUIDE.md) — Both sides passed every check. Property reads are a work proxy. No measured speedup on a device.
+- [multiplayer-rooms](multiplayer/multiplayer-rooms/GUIDE.md) — Both sides passed the same simulated transport cases. No demonstrated improvement in a hosted match.
+- [multiplayer-testing](multiplayer/multiplayer-testing/GUIDE.md) — Scored against an in-memory room. A false alarm on the reference game voids all fault detections. No hosted network test.
+- [game-playtesting](publishing/game-playtesting/GUIDE.md) — The reference is a deterministic flick-game simulation. A false alarm voids all fault detections. No physical phone test.
 
 <details>
 <summary>Coming from an older listing?</summary>
@@ -65,9 +47,9 @@ The 22 names below no longer install from this repository. Use `npx skills add f
 | Older names | Where to start today |
 | --- | --- |
 | `remix-agent-publish`, `remix-upload-game`, `remix-submission-rules` | [Publish to Remix](publishing/publish-to-remix/SKILL.md) covers cloud builds and owner-approved releases. Check the [store listing](publishing/game-store-listing/SKILL.md) separately. |
-| `remix-multiplayer` | For realtime games, start with [rooms](multiplayer/multiplayer-rooms/SKILL.md) and [two-player tests](multiplayer/multiplayer-testing/SKILL.md). For turn-based games, check the current SDK documentation first. |
-| `remix-game-best-practices`, `phaser-2d-arcade`, `threejs-lite` | Use [game feel](game-design/game-feel/SKILL.md), [mobile controls](development/mobile-controls/SKILL.md) and [performance](development/game-performance/SKILL.md) with your existing engine. The collection has no engine starter templates. |
-| `remix-open-game`, `remix-game-creation` | [Playtesting](publishing/game-playtesting/SKILL.md) covers verification. For project setup, check the installed creator CLI with `remix --help`. |
+| `remix-multiplayer` | For realtime games, start with [rooms](multiplayer/multiplayer-rooms/GUIDE.md) and [two-player tests](multiplayer/multiplayer-testing/GUIDE.md). For turn-based games, check the current SDK documentation first. |
+| `remix-game-best-practices`, `phaser-2d-arcade`, `threejs-lite` | Use [game feel](game-design/game-feel/GUIDE.md), [mobile controls](development/mobile-controls/SKILL.md) and [performance](development/game-performance/GUIDE.md) with your existing engine. The collection has no engine starter templates. |
+| `remix-open-game`, `remix-game-creation` | [Playtesting](publishing/game-playtesting/GUIDE.md) covers verification. For project setup, check the installed creator CLI with `remix --help`. |
 | `remix-cli`, `remix-api-auth`, `remix-api-key-auth`, `remix-mcp-quickstart` | Use `remix --help` for the owner CLI or `remix-client --help` for assigned agents. Keep owner credentials private. |
 | `remix-api-reference`, `remix-rest-snippets`, `remix-glossary`, `remix-game-sdk`, `remix-save-game` | Start with `remix-client docs` for current SDK guidance. The collection has no REST reference or authentication scripts. |
 | `remix-add-image`, `remix-add-sprite`, `remix-upload-asset`, `remix-shop-items` | Check `remix asset-status --help` for generated assets and `remix shop --help` for the catalog. [Store listing](publishing/game-store-listing/SKILL.md) covers the public page only. |
@@ -80,11 +62,7 @@ With Node.js 22 or newer, run `node scripts/check.mjs` from this folder. The che
 
 ## Contributing
 
-Pick a concrete player symptom. Include a minimal reproduction, a measurable outcome and one tricky failure case. Keep optional services clearly labeled. Avoid machine paths, real player data and credentials.
-
-Before launching a new skill, [compare it with an unaided run](evaluations/README.md) on the same task and record both outcomes. The repository check requires paired evidence, including tradeoffs.
-
-For each new skill, link its `SKILL.md` in the table above and list its name once in [skills.sh.json](skills.sh.json). Match the group title to the folder. For example, `game-design/game-feel/SKILL.md` belongs in **Game Design** and needs `./game-design` in `paths`. Reserve **Retired names** for listings without an installable skill. Run `node scripts/check.mjs` before submitting.
+Start with a concrete player problem or creator error. Add a guide first. Follow the [comparison protocol](evaluations/README.md) before making it installable. Add each installable name once to [skills.sh.json](skills.sh.json) under the matching category and include its folder in paths. Run `node scripts/check.mjs` before sharing a change.
 
 Remix maintains these skills. To refresh creator tool references, maintainers can supply a reviewed contract export to `node scripts/check.mjs --compare /path/to/creator-tools.json`. Review changed commands, authorization and inputs before passing `--update` in place of `--compare`. The snapshot includes the relevant workflows, authorization modes, command names and tool fingerprints.
 

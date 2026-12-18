@@ -1,0 +1,115 @@
+{
+  "task": "We need a fair time-trial board for the canyon course in Remix. Implement declaration() returning the single leaderboard object for remix.json, using key canyon-v1. Also implement async finish(sdk,seconds) to record one completed lap to that named board. We sometimes lose a response. Retry one transient error (err.transient===true) and no other errors. Resolve to the returned write result, or null if unavailable. The caller handles gameOver and opens standings separately. Keep times accurate when two cars finish a fraction of a second apart. Use the real Remix SDK shape.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 27",
+      "without": 6,
+      "with": 27
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.010956,
+      "with": 0.022086
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "Assisted code used the SDK write shape and retained the submission ID. The unaided code invented incompatible interfaces. No writes to a real board.",
+  "verdict": "helped",
+  "evaluation": {
+    "name": "game-leaderboards",
+    "fingerprint": "5b457f24cdc75ec7de176f4c6b26ed456a683f97619ccd0db9a558ab9dd0284d",
+    "kind": "behavior",
+    "outcome": "Preserve lap times and prevent a retry from recording a second result.",
+    "review": "Assisted code used the SDK write shape and retained the submission ID. The unaided code invented incompatible interfaces. No writes to a real board.",
+    "critical": [
+      "comparable lap",
+      "result none",
+      "correct writes none",
+      "result transient",
+      "correct writes transient",
+      "result invalid",
+      "correct writes invalid",
+      "result offline",
+      "correct writes offline"
+    ],
+    "checks": [
+      "comparable lap",
+      "result none",
+      "correct writes none",
+      "result transient",
+      "correct writes transient",
+      "result invalid",
+      "correct writes invalid",
+      "result offline",
+      "correct writes offline"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "bdc844c1801fca03c25f1f2bce6fd2a8635393c853e9b56302b1796b40e7c57d",
+          "failed": [
+            "comparable lap",
+            "result none",
+            "correct writes none",
+            "result transient",
+            "correct writes transient",
+            "correct writes invalid",
+            "correct writes offline"
+          ],
+          "costUSD": 0.003732
+        },
+        "with": {
+          "artifact": "e944032a7b96ccaf533185b7e4a0461be7bc7940360bf02e82783d93bf65eddd",
+          "failed": [],
+          "costUSD": 0.007212
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "c485e40c66400c27810217fdaeccbfa6348500343c5cb0298d02e5cd5ad70d8c",
+          "failed": [
+            "comparable lap",
+            "result none",
+            "correct writes none",
+            "result transient",
+            "correct writes transient",
+            "correct writes invalid",
+            "correct writes offline"
+          ],
+          "costUSD": 0.003642
+        },
+        "with": {
+          "artifact": "7f4a0b984b2c5395932ce65ccff23b15fe7495b9eec8cda44d9579bf1ee359a8",
+          "failed": [],
+          "costUSD": 0.007437
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "d474019a796d014d0d37bb01737362add864b96a909d1d35158a0b292448d3e1",
+          "failed": [
+            "comparable lap",
+            "result none",
+            "correct writes none",
+            "result transient",
+            "correct writes transient",
+            "correct writes invalid",
+            "correct writes offline"
+          ],
+          "costUSD": 0.003582
+        },
+        "with": {
+          "artifact": "7f4a0b984b2c5395932ce65ccff23b15fe7495b9eec8cda44d9579bf1ee359a8",
+          "failed": [],
+          "costUSD": 0.007437
+        }
+      }
+    ]
+  }
+}

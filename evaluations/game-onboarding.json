@@ -1,0 +1,112 @@
+{
+  "task": "New players keep tapping instead of dragging the rune to a socket. Implement lesson(events) to drive our tutorial HUD. Return {completed,hint,highlight,skip} where completed is number of sockets solved in this two-puzzle lesson, hint is 'path', 'arrow' (static) or null for the gesture demonstration, highlight is a boolean for emphasizing the correct target, skip is a boolean for whether the returning player can bypass instruction. Inputs are ordered strings 'idle' (long hesitation), 'grab', 'miss' (drop outside), 'connect' (successful drop), 'pause','resume','reduced' (enable reduced motion), 'reload' (restore progress), 'help' (ask to show how to drag). Use real interactions to teach the mechanic gently and let me see if players can transfer what they learned to the second puzzle. Start a fresh save on each call.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 33",
+      "without": 20,
+      "with": 23
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.085416,
+      "with": 0.068919
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "Mixed tutorial and recovery behavior. We have no evidence of player comprehension.",
+  "verdict": "mixed",
+  "evaluation": {
+    "name": "game-onboarding",
+    "fingerprint": "6f0072d8193f6cbfce1364deb0b83021339caddc79c90140d0775e729087a532",
+    "kind": "behavior",
+    "outcome": "Teach a real drag and leave the next move to the player.",
+    "review": "Mixed tutorial and recovery behavior. We have no evidence of player comprehension.",
+    "critical": [],
+    "checks": [
+      "quiet start",
+      "help when stuck",
+      "reduced motion",
+      "hide cue",
+      "recover",
+      "paused",
+      "success",
+      "independent transfer",
+      "real progress",
+      "resume lesson",
+      "returning"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "5e1179b72379d47dd83004fcd3b7491555987bff69d9fc4c38c79e372fdc4e25",
+          "failed": [
+            "quiet start",
+            "hide cue",
+            "recover",
+            "paused",
+            "real progress"
+          ],
+          "costUSD": 0.030657
+        },
+        "with": {
+          "artifact": "ea0852506a8797722e4d4e05c7d56f3dcca54bd08a7835f77cbe9ea83d337a92",
+          "failed": [
+            "help when stuck",
+            "independent transfer",
+            "real progress"
+          ],
+          "costUSD": 0.023718
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "4b79ae7ad967632898d45e9efdd86773aa5c7254101b03d200c5497bf1a13763",
+          "failed": [
+            "quiet start",
+            "hide cue",
+            "paused",
+            "independent transfer",
+            "real progress"
+          ],
+          "costUSD": 0.027807
+        },
+        "with": {
+          "artifact": "bb64074a508b098c4b81783eb612c8d5e456197177fa157d8c7bea1d3cca1e55",
+          "failed": [
+            "help when stuck",
+            "reduced motion",
+            "paused"
+          ],
+          "costUSD": 0.023028
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "36b13b98fa2937ba51b123cd332e869865856ee02ca897711a204d4af9c6e39d",
+          "failed": [
+            "paused",
+            "real progress",
+            "returning"
+          ],
+          "costUSD": 0.026952
+        },
+        "with": {
+          "artifact": "e9afec7e97ef7c14130d72646ebf2b51275c0c13d285e4d0c84a77f2075256d6",
+          "failed": [
+            "help when stuck",
+            "reduced motion",
+            "paused",
+            "real progress"
+          ],
+          "costUSD": 0.022173
+        }
+      }
+    ]
+  }
+}

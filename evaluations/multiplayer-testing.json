@@ -1,0 +1,178 @@
+{
+  "task": "Players sometimes disagree about a shared crystal. Write a regression suite as test(make) returning true if correct, false if broken. make() creates an independent room on the same map with A and B connected. Methods r.take(seat,id) queues a claim with unique input id for the only crystal, r.tick() resolves queued claims in arrival order (first wins), r.drop(seat) disconnects, r.join(seat) reconnects, r.view(seat) returns that connected player's {winner,solid,points} with winner null then 'A' or 'B', solid true until collection, points that viewer's own award count. The server retains sent inputs and seats. Same id may be retried. Views update on tick and join. Use only this public interface and no introspection.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 24",
+      "without": 0,
+      "with": 8
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.207963,
+      "with": 0.1629
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "Scored against an in-memory room. A false alarm on the reference game voids all fault detections. No hosted network test.",
+  "verdict": "mixed",
+  "evaluation": {
+    "name": "multiplayer-testing",
+    "fingerprint": "2fe237dcba9c6ef783c6bfc68e96f43ee8e6cfb3347186c5f7018d62d7263bf1",
+    "kind": "behavior",
+    "outcome": "Catch disagreement between players without failing a healthy room.",
+    "review": "Scored against an in-memory room. A false alarm on the reference game voids all fault detections. No hosted network test.",
+    "critical": [
+      "clean build"
+    ],
+    "checks": [
+      "clean build",
+      "host priority",
+      "host only",
+      "stale collision",
+      "double award",
+      "lost on drop",
+      "stale rejoin",
+      "room leak"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "0524da35c14b804433d7313806cb2a1ddf70d4f3078e7d3b49f153eb4b78f58d",
+          "failed": [
+            "clean build",
+            "host priority",
+            "host only",
+            "stale collision",
+            "double award",
+            "lost on drop",
+            "stale rejoin",
+            "room leak"
+          ],
+          "costUSD": 0.075036
+        },
+        "with": {
+          "artifact": "5e92a6cdbc3c15f8a32346758170380c50ae6bea4b3c5540bbc799044220ca52",
+          "failed": [
+            "clean build",
+            "host priority",
+            "host only",
+            "stale collision",
+            "double award",
+            "lost on drop",
+            "stale rejoin",
+            "room leak"
+          ],
+          "costUSD": 0.04968
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "f3212d8e4b53544d2c0f5094dd223aa8059935eae296b8f62fb2323b2c954686",
+          "failed": [
+            "clean build",
+            "host priority",
+            "host only",
+            "stale collision",
+            "double award",
+            "lost on drop",
+            "stale rejoin",
+            "room leak"
+          ],
+          "costUSD": 0.065646
+        },
+        "with": {
+          "artifact": "e9262bc99a73e954cded774668e4b8ee3f26df5b8b1602738ecbdcd9c9688d62",
+          "failed": [],
+          "costUSD": 0.05751
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "86a684a006f17bf49f8ccfd8425d7b5a96e654615db92b75cdd833fc3dfb31ba",
+          "failed": [
+            "clean build",
+            "host priority",
+            "host only",
+            "stale collision",
+            "double award",
+            "lost on drop",
+            "stale rejoin",
+            "room leak"
+          ],
+          "costUSD": 0.067281
+        },
+        "with": {
+          "artifact": "a02b60f93569bbfb8f1562aaa185a5c760e9cef3d4598a22fb2c778647fbc722",
+          "failed": [
+            "clean build",
+            "host priority",
+            "host only",
+            "stale collision",
+            "double award",
+            "lost on drop",
+            "stale rejoin",
+            "room leak"
+          ],
+          "costUSD": 0.05571
+        }
+      }
+    ]
+  },
+  "initial": {
+    "task": "Players sometimes disagree about a shared crystal. Write a regression suite as test(make) returning true if correct, false if broken. make() creates an independent room on the same map with A and B connected. Methods r.take(seat,id) queues a claim with unique input id for the only crystal, r.tick() resolves queued claims in arrival order (first wins), r.drop(seat) disconnects, r.join(seat) reconnects, r.view(seat) returns that connected player's {winner,solid,points} with winner null then 'A' or 'B', solid true until collection, points that viewer's own award count. The server retains sent inputs and seats. Same id may be retried. Views update on tick and join. Use only this public interface and no introspection.",
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "16768f8196b74e3d389760fbf04fb721f31ed6b255f99fe1b3d0c00d73a0a507",
+          "failed": [],
+          "costUSD": 0.048741,
+          "finish": "length"
+        },
+        "with": {
+          "artifact": "3bdb528c9c7581ec5f6e9859b157e0d8fccc95b93547997a5556c7c0efe2ef77",
+          "failed": [],
+          "costUSD": 0.051525,
+          "finish": "length"
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "c364fc90a6389ea5d2f731c49af69995d10e3916076250aa9a4373cd80b31659",
+          "failed": [],
+          "costUSD": 0.048741,
+          "finish": "length"
+        },
+        "with": {
+          "artifact": "b4ce0e8bcd04ad128cd9c3ce78943260a39b6ce2bc84bfcc7435d29208ff5f53",
+          "failed": [],
+          "costUSD": 0.051525,
+          "finish": "length"
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "ac9c3552184d45b53ac4f5cfba66513bf4245eda1ecfca83856f9c4092308b15",
+          "failed": [],
+          "costUSD": 0.048741,
+          "finish": "length"
+        },
+        "with": {
+          "artifact": "734f85b8969f37a8316c5512414a3c3188db444eb6bf92f936b478dcee3da720",
+          "failed": [],
+          "costUSD": 0.051525,
+          "finish": "length"
+        }
+      }
+    ],
+    "checks": []
+  }
+}

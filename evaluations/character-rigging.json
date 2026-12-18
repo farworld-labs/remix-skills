@@ -37,5 +37,68 @@
   ],
   "evidence": "control outputs SHA-256 b4f780838a2f2d1b15e164cb9c1ae20d32d48e88a2f3bef45315e3b891358211, a2fb511b94ec4a3d974c4ae22d306bf54f35580b0d602732eeebea2f07f7981c, a416ab83329f95207b6273f8f2a82c0e4af5408fd61e0407b370a225df729b94. treatment outputs SHA-256 788e5b07b1b52b7d299e8be45eebc2e27d68b1a267e81e14651d15c8b3f9c7a7, 139e99745746b22d1fc4c3828ffd3061939cff6b72b44f977c129aad7db37425, b4a51439eb7f69d905113dea819038235f21ae36531a4edd3d92c10819ee8bd9. auto outputs SHA-256 ed2dd5221e172bf86ca925c15641ca4a047f00ad26ce23eb7c1a83e6badf7b27, 15b670313715121f9792f9bf35e9c34ae33dd2198e9ad16cbfa705f6d4c573f3, bf276c7f693d7d0771160aea221df92e1883212896d9b0349d5f3d839e4ecf8e. On raw files the previous release and frozen candidate both rejected all three. With yaw corrected, one passed the full previous checks and two passed the frozen candidate checks. After the trial, using shin spread and toe projection for facing and raising the leg limit to 0.58 made the revised pipeline pass on all three raw models with no overrides. It reproduced the assisted edge counts of 211, 375 and 376. Three supplementary local TripoSR reconstructions of the same images passed the revised workflow too.",
   "verdict": "mixed",
-  "limits": "The assisted rigs kicked higher with less severe edge stretching, but the unaided support ankle drifted less. All six returned to guard and inverted. The unaided rigs missed preset-specific kick or guard thresholds and had unused joint index warnings. The control fitted each model separately. Both runs used the same corrected inputs. Reported times were about 4.5 minutes unaided from corrected input delivery and about 3 minutes 10 seconds assisted including the orientation correction. Local stretching remains at inner thighs and under sleeves. No exhaustive self-collision test. These are three similar poses, one run per condition. The automatic rerun used these failures to improve the code and is regression evidence only."
+  "limits": "The assisted rigs kicked higher with less severe edge stretching, but the unaided support ankle drifted less. All six returned to guard and inverted. The unaided rigs missed preset-specific kick or guard thresholds and had unused joint index warnings. The control fitted each model separately. Both runs used the same corrected inputs. Reported times were about 4.5 minutes unaided from corrected input delivery and about 3 minutes 10 seconds assisted including the orientation correction. Local stretching remains at inner thighs and under sleeves. No exhaustive self-collision test. These are three similar poses, one run per condition. The automatic rerun used these failures to improve the code and is regression evidence only.",
+  "evaluation": {
+    "name": "character-rigging",
+    "kind": "mesh",
+    "fingerprint": "ca39efc431e2fb644d8f6fe6882da0d3ec3afcdc22ecdb066e22475454f3dd65",
+    "outcome": "Reduce severe stretching while preserving a planted high kick and a recovering flip.",
+    "review": "The release check compares three models from one earlier trial against the revised automatic rerun. It reproduces the assisted stretch counts on the same meshes. The original comparison and more precise unaided foot placement are recorded above. This is a regression test on known models.",
+    "pairs": [
+      {
+        "id": "frog",
+        "edges": 93117,
+        "without": {
+          "artifact": "b4f780838a2f2d1b15e164cb9c1ae20d32d48e88a2f3bef45315e3b891358211",
+          "stretched": 1784,
+          "driftMm": 0.09645,
+          "floorMm": 0.76971,
+          "intact": true
+        },
+        "with": {
+          "artifact": "ed2dd5221e172bf86ca925c15641ca4a047f00ad26ce23eb7c1a83e6badf7b27",
+          "stretched": 211,
+          "driftMm": 0.34719,
+          "floorMm": 0.7246,
+          "intact": true
+        }
+      },
+      {
+        "id": "snow",
+        "edges": 93818,
+        "without": {
+          "artifact": "a2fb511b94ec4a3d974c4ae22d306bf54f35580b0d602732eeebea2f07f7981c",
+          "stretched": 2632,
+          "driftMm": 0.09591,
+          "floorMm": 0.93206,
+          "intact": true
+        },
+        "with": {
+          "artifact": "15b670313715121f9792f9bf35e9c34ae33dd2198e9ad16cbfa705f6d4c573f3",
+          "stretched": 375,
+          "driftMm": 0.34413,
+          "floorMm": 0.75182,
+          "intact": true
+        }
+      },
+      {
+        "id": "hare",
+        "edges": 91263,
+        "without": {
+          "artifact": "a416ab83329f95207b6273f8f2a82c0e4af5408fd61e0407b370a225df729b94",
+          "stretched": 1214,
+          "driftMm": 0.08464,
+          "floorMm": 0.84654,
+          "intact": true
+        },
+        "with": {
+          "artifact": "bf276c7f693d7d0771160aea221df92e1883212896d9b0349d5f3d839e4ecf8e",
+          "stretched": 376,
+          "driftMm": 0.37937,
+          "floorMm": 0.96449,
+          "intact": true
+        }
+      }
+    ]
+  }
 }

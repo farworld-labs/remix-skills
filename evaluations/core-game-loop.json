@@ -1,0 +1,200 @@
+{
+  "task": "Our one-button fishing game rewards mindlessly spamming the same action. Give players a reason to read the water and choose. Implement fish(events) returning {bank,load,over} integers bank and load plus a boolean over. A round is 12 beats. Each {round,beat,water,action} has round starting at 1, beat 1..12, water calm or rough, action haul (add catch to boat) or dock (bank the catch and empty the boat). Only docked fish score. Design the amounts and consequences so a thoughtful beginner can beat both button mashing and extreme caution. Keep it playable with no luck beyond water and immediate feedback after each beat. UI can resend events. {restart:true} begins the next numbered round. Each call starts from scratch and returns the final snapshot only. Aim for hauling on calm water and docking in rough water to beat banking every second turn and never banking. Rough water should be less favorable to hauling than calm water.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 24",
+      "without": 12,
+      "with": 16
+    },
+    {
+      "metric": "Initial screen out of 24",
+      "without": 13,
+      "with": 6
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.038493,
+      "with": 0.042249
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "Restart and duplicate handling remain unreliable. A scripted policy cannot establish replay value.",
+  "verdict": "mixed",
+  "evaluation": {
+    "name": "core-game-loop",
+    "fingerprint": "44694064e37f120920cfc55d1b9cba6077c4fae0cc250bbf579abd4772720824",
+    "kind": "behavior",
+    "outcome": "Make reading the water pay off without paying twice for one catch.",
+    "review": "Restart and duplicate handling remain unreliable. A scripted policy cannot establish replay value.",
+    "critical": [],
+    "checks": [
+      "earn and secure",
+      "react to water",
+      "cautious progress",
+      "unbanked",
+      "finished",
+      "duplicate",
+      "restart isolation",
+      "decision"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "e3354edbd7fbf5d4e7a2b1a563727dd18b17b55d7a7e30ccd11d3bde8861fbc5",
+          "failed": [
+            "finished",
+            "duplicate",
+            "restart isolation"
+          ],
+          "costUSD": 0.009171
+        },
+        "with": {
+          "artifact": "009670038a8de1bc57248c143ee399c8dbf94d4a1225a6d862cc7617ad688276",
+          "failed": [
+            "finished",
+            "duplicate",
+            "restart isolation"
+          ],
+          "costUSD": 0.017373
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "a28877c582075e54e8f3dccad40cc09d5701025b2015d32936181d8ce9a2d8a8",
+          "failed": [
+            "earn and secure",
+            "react to water",
+            "cautious progress",
+            "finished",
+            "restart isolation",
+            "decision"
+          ],
+          "costUSD": 0.012306
+        },
+        "with": {
+          "artifact": "e648a1015426b7768d307e1adcdaedc2905b6548c8fd458618b9e0ef8b725df3",
+          "failed": [
+            "finished",
+            "duplicate",
+            "restart isolation"
+          ],
+          "costUSD": 0.012393
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "7a8be864de34b79319115051da63f6fc9929a8cb381923bef9da583e95324109",
+          "failed": [
+            "react to water",
+            "finished",
+            "restart isolation"
+          ],
+          "costUSD": 0.017016
+        },
+        "with": {
+          "artifact": "4ed549ac5f5029c218193aa93c3579e4e963b9eee774d14021bf0e0e6ad5bbf2",
+          "failed": [
+            "duplicate",
+            "restart isolation"
+          ],
+          "costUSD": 0.012483
+        }
+      }
+    ]
+  },
+  "initial": {
+    "task": "Our one-button fishing game rewards mindlessly spamming the same action. Give players a reason to read the water and choose. Implement fish(events) returning {bank,load,over} integers bank and load plus a boolean over. A round is 12 beats. Each {round,beat,water,action} has round starting at 1, beat 1..12, water calm or rough, action haul (add catch to boat) or dock (bank the catch and empty the boat). Only docked fish score. Design the amounts and consequences so a thoughtful beginner can beat both button mashing and extreme caution. Keep it playable with no luck beyond water and immediate feedback after each beat. UI can resend events. {restart:true} begins the next numbered round.",
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "b41a520f119b1060637a6dd94d89eebb618dbf4d4e4be635d9939eed2938fc50",
+          "failed": [
+            "restart isolation"
+          ],
+          "costUSD": 0.026196
+        },
+        "with": {
+          "artifact": "a8945dc152bb598b6674772e2cd015cb94d3001f7325b4b27849039ceb03a6ea",
+          "failed": [
+            "earn and secure",
+            "react to water",
+            "cautious progress",
+            "unbanked",
+            "finished",
+            "duplicate",
+            "decision"
+          ],
+          "costUSD": 0.030138
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "e9a7cbb02ef7eb0ce58a18bacd5075df6e0e931cc7d836cf4354b32f7827827b",
+          "failed": [
+            "react to water",
+            "unbanked",
+            "finished",
+            "restart isolation",
+            "decision"
+          ],
+          "costUSD": 0.018321
+        },
+        "with": {
+          "artifact": "ed13668e371c99a36c3c25d2989b3dc739f00ce58d77988e6ae37db7d66f1420",
+          "failed": [
+            "earn and secure",
+            "react to water",
+            "cautious progress",
+            "finished",
+            "restart isolation",
+            "decision"
+          ],
+          "costUSD": 0.021153
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "65dd99641a09bfd65ed5e26bb58f56138c318119831081c0bb2d218c4a47546d",
+          "failed": [
+            "react to water",
+            "unbanked",
+            "finished",
+            "restart isolation",
+            "decision"
+          ],
+          "costUSD": 0.019401
+        },
+        "with": {
+          "artifact": "6e5f40a54bfc736a8493cf0734cb62c727c351dfbd2f6a9e46bc560a68439b2e",
+          "failed": [
+            "react to water",
+            "unbanked",
+            "finished",
+            "restart isolation",
+            "decision"
+          ],
+          "costUSD": 0.017793
+        }
+      }
+    ],
+    "checks": [
+      "earn and secure",
+      "react to water",
+      "cautious progress",
+      "unbanked",
+      "finished",
+      "duplicate",
+      "restart isolation",
+      "decision"
+    ]
+  }
+}

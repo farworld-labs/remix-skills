@@ -1,0 +1,163 @@
+{
+  "task": "I have a tiny twin-stick game and real users sometimes can't fire while moving or get stuck after they lift their thumbs. Implement bind(canvas,state) to wire my playfield for modern browsers. The scene uses a 400x400 logical square centered with contain in the canvas CSS rectangle, black bars outside. The backing store may have a different size. A press to the left of the logical center controls the ship's steering axes relative to where that finger started. Drag 50 logical units to reach full steering. A press on the right fires once. Holding fire should show the pressed button. state is {x:0,y:0,shots:0,firing:false}, updated in place, with x,y in -1..1 and positive down. Keep the game usable when the layout changes and when play gets interrupted. Return an unbind function. Only standard browser APIs are available. Don't implement drawing or movement.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 36",
+      "without": 27,
+      "with": 33
+    },
+    {
+      "metric": "Secondary task out of 30",
+      "without": 30,
+      "with": 30
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.0852,
+      "with": 0.091953
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "All three assisted integrations ignored top and bottom bar taps. All six missed the isolated lost-capture event. A basic event-routing test tied. Tested in Chromium with synthetic touch and pointer input.",
+  "verdict": "helped",
+  "evaluation": {
+    "name": "mobile-controls",
+    "fingerprint": "a246160b4718c75fe97064ba0022993ea9d0282c2ace087c6e90ea03c08f2c65",
+    "kind": "behavior",
+    "outcome": "Keep taps outside a letterboxed playfield from triggering a shot.",
+    "review": "All three assisted integrations ignored top and bottom bar taps. All six missed the isolated lost-capture event. A basic event-routing test tied. Tested in Chromium with synthetic touch and pointer input.",
+    "critical": [],
+    "checks": [
+      "scale",
+      "dual",
+      "drag off",
+      "cancel",
+      "blur",
+      "capture lost",
+      "upper bar",
+      "lower bar",
+      "saturate",
+      "rotation",
+      "unbound",
+      "fast taps"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "3380283c85a15c54dff1612fef4e3a951949927009ed6dce8a3f5a85deaac3f6",
+          "failed": [
+            "capture lost",
+            "upper bar",
+            "lower bar"
+          ],
+          "costUSD": 0.025095
+        },
+        "with": {
+          "artifact": "b56f30f06caae67d879422d306aeb34faf2819ade2d9bbdade204890005b0a3d",
+          "failed": [
+            "capture lost"
+          ],
+          "costUSD": 0.032271
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "5f4cebe6747b40daf4d7a5974b27b56e7ec3ab4c356c44a864b625b2c67efa2a",
+          "failed": [
+            "capture lost",
+            "upper bar",
+            "lower bar"
+          ],
+          "costUSD": 0.03225
+        },
+        "with": {
+          "artifact": "cec737fe0d39925e338a6f9b0d06df155f692a669f1d2f0f968da0cfde6eedf8",
+          "failed": [
+            "capture lost"
+          ],
+          "costUSD": 0.030966
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "cfac39684a8d6ea3cc84ac966799aad00695e9b6bbfb99d7bc3ff8539225c0ae",
+          "failed": [
+            "capture lost",
+            "upper bar",
+            "lower bar"
+          ],
+          "costUSD": 0.027855
+        },
+        "with": {
+          "artifact": "6c7578a7f67091b4dd60dd80acb509a13180a03b9ec3c30c3fbfb20e7184abb4",
+          "failed": [
+            "capture lost"
+          ],
+          "costUSD": 0.028716
+        }
+      }
+    ]
+  },
+  "secondary": {
+    "task": "Our duel lets you hold movement and shoot, but sometimes a thumb sticks after a hectic fight. Implement pad(events) returning final {stick,fire,shots}. stick and fire are owning pointer IDs or null. shots is the count of taps fired immediately on fire press. Events {type,id,zone} use browser pointerdown, pointermove, pointerup, pointercancel, lostpointercapture plus blur on the window. zone is stick, fire or out. Ignore click events sent for compatibility. A held pad stays active on drag. No auto-repeat.",
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "d75b6cb6f5a73e216b78f2689735126c7318971519d4c5b1f67f0df4b3576d7d",
+          "failed": [],
+          "costUSD": 0.006771
+        },
+        "with": {
+          "artifact": "ba9458831431bc8295a1d93dafb55d64ef24d8bfd001464c59ed39e7f6bba3e8",
+          "failed": [],
+          "costUSD": 0.010182
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "9dd5f369255451493f9407fee4c66a3ea6d14924d46712e1d9d1c2d21f00ecc6",
+          "failed": [],
+          "costUSD": 0.006696
+        },
+        "with": {
+          "artifact": "4889a8f4f569c04aeefe11c3ef45bd8f03404c5987226df42c706cebffc9c84e",
+          "failed": [],
+          "costUSD": 0.010032
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "77aff4b9eeffdf477fb4dfcd0670befcef9e60130a98b43497281cd51fd90a5d",
+          "failed": [],
+          "costUSD": 0.006021
+        },
+        "with": {
+          "artifact": "fcb19c8df2794beeb6c5d5107c9ca9447aa0f7f4f24e68fb6b48d5c21adb10b1",
+          "failed": [],
+          "costUSD": 0.009882
+        }
+      }
+    ],
+    "checks": [
+      "ab",
+      "abd",
+      "abch",
+      "abe",
+      "abf",
+      "ag",
+      "abig",
+      "abdj",
+      "abdbk",
+      "abb"
+    ]
+  }
+}

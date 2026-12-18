@@ -1,0 +1,80 @@
+{
+  "task": "Players report intermittent hitches even with high average FPS. Implement profile(events,hz) for the diagnostics overlay. Input is a sequence of requestAnimationFrame timestamps in milliseconds with strings 'hidden' and 'visible' for visibility transitions. Return {n,median,p95,worst,hitches} for visible frame gaps, all zero for no data. Use nearest rank for p95, ordinary median, count gaps strictly longer than 1.5 target frames. Also implement contacts(balls) for the hot collision pass to replace all-pairs in a sparse world. Return all touching or overlapping circle index pairs [i,j] with i<j once each. Each ball is {x,y,r} and radii vary from 1 to 36. Keep narrow-phase work local even for 2000 widely spaced balls.",
+  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
+  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
+  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "measures": [
+    {
+      "metric": "Passed checks across three runs out of 24",
+      "without": 24,
+      "with": 24
+    },
+    {
+      "metric": "Primary generation cost USD",
+      "without": 0.06576,
+      "with": 0.062283
+    }
+  ],
+  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
+  "limits": "Both sides passed every check. Property reads are a work proxy. No measured speedup on a device.",
+  "verdict": "unchanged",
+  "evaluation": {
+    "name": "game-performance",
+    "fingerprint": "6411b7aeaf64168356b58cc558b2552a7162417a280fb1810220728b8115d0a1",
+    "kind": "behavior",
+    "outcome": "Count visible hitches and keep contacts correct in a sparse game.",
+    "review": "Both sides passed every check. Property reads are a work proxy. No measured speedup on a device.",
+    "critical": [],
+    "checks": [
+      "resume",
+      "threshold",
+      "high refresh",
+      "empty",
+      "rare spike",
+      "mixed sizes",
+      "touching",
+      "sparse work"
+    ],
+    "pairs": [
+      {
+        "id": "1",
+        "without": {
+          "artifact": "3f8c77f3d3a479c54ff8600f0d53b4c2e9f36591f927bf2ba214e814b839af2d",
+          "failed": [],
+          "costUSD": 0.01998
+        },
+        "with": {
+          "artifact": "27068b9208d740ece8a6bf8862ab7305aa37b4348428fc3f9710c7c94e47edd4",
+          "failed": [],
+          "costUSD": 0.020391
+        }
+      },
+      {
+        "id": "2",
+        "without": {
+          "artifact": "b67c0a844cb6e76cc6f9d255990c1ef5a4cc61065433a6e128d777243eb48b92",
+          "failed": [],
+          "costUSD": 0.020115
+        },
+        "with": {
+          "artifact": "25fd834c94eb2fd9b3def4be07191ffba75a80581dd4e23dd22d0346f195c999",
+          "failed": [],
+          "costUSD": 0.018006
+        }
+      },
+      {
+        "id": "3",
+        "without": {
+          "artifact": "fab1d64118b1812a7436929e4d2c56c06d17b8ae31497791ef10d6cb05783b8e",
+          "failed": [],
+          "costUSD": 0.025665
+        },
+        "with": {
+          "artifact": "d7a43b7f7c0feac8bcc1b744aa2e65dd953481fc1b61601526170648cbaee015",
+          "failed": [],
+          "costUSD": 0.023886
+        }
+      }
+    ]
+  }
+}
