@@ -13,6 +13,14 @@ At 60 Hz a frame spans about 16.7 ms. At 120 Hz it spans about 8.3 ms. Match the
 
 For a browser game, collect successive animation callback timestamps while visible. Flag gaps longer than 1.5 target intervals as a diagnostic. Exclude deliberate pauses and reinitialize the previous timestamp on resume. Report sample count, median, 95th percentile and worst gap. Inspect the slowest moments individually because a rare hitch can disappear from a percentile.
 
+## Reduce work without removing hits
+
+When a trace implicates collision detection, keep the original exact test as an oracle on small scenes. Separate gathering likely pairs from deciding what hit. For fast objects, insert each object into every cell touched by the box covering both endpoints expanded by its radius. Use floor division for negative coordinates and include touching boundaries. Check each unordered pair once. A center-only grid can lose a grazing contact. If very long paths blow up the grid, route those few objects through a separate conservative scan. Measure how many exact tests run on sparse and crowded frames.
+
+For two discs moving linearly through one tick, subtract their starts to get relative position p and subtract their displacements to get v. The closest approach is at clamp(−dot(p,v) / dot(v,v), 0, 1), or zero for identical velocities. Compare squared separation at that instant with the squared sum of radii. This answers whether contact occurred. For first impact time use the earliest valid root of the distance equation. Keep the game's existing event order, especially when one hit removes a projectile.
+
+Compare identical replays with a stationary overlap, tangency, fast crossing, equal velocity and paths that intersect at different times. Check exact contact IDs, duplicates and resolution order alongside the time saved.
+
 ## Change one variable per run
 
 | Experiment on the same replay | If frame pacing improves | Candidate change to confirm |

@@ -9,6 +9,16 @@ Write a falsifiable expectation before testing. For example, “When A opens the
 
 Record the client revision, server revision, map seed, target device and an anonymous label per player. Use test accounts and rooms. Keep invitations, session IDs, player identities and captures out of public reports.
 
+## Build a minimal black-box suite
+
+Distinguish the test from the game factory. For a request written as `check(build)`, the caller supplies `build`. Your entire answer begins with `function check(build) {` and creates a fresh game inside it by calling `build()`. Substitute both names from the actual brief. The name outside parentheses is always the function to implement. Never implement or rename the parameter. Keep all helpers inside the test. Return a boolean when requested, with no dependency on a test runner or log output. Never supply your own room implementation. Start with three short traces and a shared assertion helper. Each trace has a specific observable failure.
+
+- **Contention.** In a fresh match queue both players before resolving. Repeat in reverse order in another fresh match. Derive the winner from the documented rule. For first arrival the expected winner is the first valid sender in the trace, never a value read from a screen. Assert the exact owner, the physical change and both personal payoffs from each connected view. Verify that a later attempt cannot displace the winner.
+- **Lost response.** Start a fresh match with just one pending action. Disconnect its sender before resolving. Resolve while the sender is absent, reconnect that seat, and read the restored result immediately. Check that the original sender won even without a retry and that the peer agrees. Resend the original action with the same identity, resolve and check that the score and owner are unchanged.
+- **Isolation.** Keep two rooms alive. Award the object in one and confirm the other is untouched. Reverse roles in the second and recheck the first. Use independent message IDs for independent actions.
+
+The disconnection interval has a hard boundary. Between disconnecting a seat and rejoining it, only advance the authority or use another connected seat. Never read a missing seat, send through it or guess what the API returns for illegal calls. Omit extra cases that depend on unspecified rules. Use one failure path to return the requested verdict. Confirm that an unmodified correct room passes before counting any detected faults.
+
 ## Reproduce and isolate
 
 | Probe | Look for |

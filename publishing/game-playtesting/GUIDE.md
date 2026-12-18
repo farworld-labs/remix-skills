@@ -7,6 +7,26 @@ description: Exercise a playable game build from launch through restart, reprodu
 
 Identify the target revision, device, input type and the player-visible result. Keep each run reproducible. A local build, a cloud working copy, a stored upload and the public game can all be different.
 
+## Build a test that can fail for the right reason
+
+Write a short table of legal input traces and guaranteed observations from the game's actual rules. Separate **accepted input**, **action committed**, **payoff** and **reported result**. A weak throw may launch and miss. A cancelled throw may never launch. Use both as controls. Derive each expectation independently, including which counters reset and which span runs. Leave unspecified values out of assertions.
+
+For an automated suite, use the supplied game factory afresh for each independent trace. Drive only valid actions in the documented phase. Read after the specified update boundary. Keep consecutive attempts on the same instance when testing retry. For a screen-relative threshold, try just below, exactly at and comfortably above it on two different layouts. Include leaving the play surface while held and cancelling then immediately trying again. Check both a prior success and a prior failure.
+
+Keep the suite small with a shared input helper and a loop over cases. A failing invariant must fail the suite, even inside a helper. Don't return success on the first passing probe. First verify the good build passes. Then introduce one isolated fault at a time in a disposable copy, such as removing cleanup or doubling a reward. Confirm which trace catches each fault. When the harness is supplied, call it directly and keep fault injection outside the submitted test.
+
+### Convert thresholds into paired traces
+
+Two different predicates often share one gesture. Write down exactly what commits the action and what earns a point. For a game where a small but valid action misses, use this table. Substitute actual game rules, including a different row when the game ignores small inputs.
+
+| Trace on a fresh run | Committed actions | Rewards | Check after resolution |
+| --- | ---: | ---: | --- |
+| Start, then abort | 0 | 0 | Another action is possible |
+| Valid attempt just on the losing side | 1 | 0 | Normal miss consequence |
+| Valid attempt on the winning side | 1 | 1 | Normal success consequence |
+
+Assert **both** the action count and reward for the miss. A suite that only checks the counter lets every miss score. Include exact endpoints of any inclusive zone. Scale the same traces to each layout, using its supplied coordinate units. Avoid guessing behavior for unspecified gestures, invalid calls or intermediate animation frames. Prefer a short helper that runs the actual resolution step and compares the complete guaranteed outcome over many near-identical test blocks.
+
 ## Test the smallest complete run
 
 1. **Start cold.** Verify the first frame shows a working control. Send one real or simulated input. Check an observable change such as velocity, a new hand of cards or a timer advancing. A button animation alone cannot establish gameplay started.

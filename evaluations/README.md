@@ -2,6 +2,35 @@
 
 We compare the same request with and without the skill. A win means a better result on that task. It says nothing about how often people will return to a game. The three Remix workflow tests measure errors a creator could avoid. They make no claim about player enjoyment.
 
+## Nine guides retested
+
+Each cell shows **unaided → previous guide → revised guide**, followed by the number of possible passes across three runs. Compare within a cell. Different tasks use different numbers of checks. The last populated score in a row is the primary screen for the revision. The installation requirements below are unchanged.
+
+On the first new brief for each guide, seven revisions outscored the previous text and two tied it. Against unaided code, six scored higher, two tied and one scored lower. None met every requirement for installation. Onboarding was the strongest candidate across both puzzles. We still need to watch new players attempt the second puzzle without prompting. Multiplayer testing was sensitive to the exact return contract. Throwing an exception on a faulty game fails a request for a boolean result.
+
+| Topic | Original | New | Follow-up | Alternate | Transfer | Rescue | Format |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [multiplayer-testing](multiplayer-testing.json) | 0 → 8 → 24 / 24 | 8 → 1 → 25 / 27 | 2 → 0 → 27 / 27 | 1 → 0 → 11 / 27 | 7 → 0 → 27 / 27 | 18 → 15 → 19 / 27 | Guide |
+| [game-onboarding](game-onboarding.json) | 20 → 23 → 31 / 33 | 14 → 19 → 30 / 33 | — | — | — | — | Guide |
+| [game-playtesting](game-playtesting.json) | 15 → 12 → 22 / 24 | 34 → 12 → 36 / 36 | 33 → 33 → 33 / 33 | — | — | — | Guide |
+| [core-game-loop](core-game-loop.json) | 12 → 16 → 20 / 24 | 23 → 14 → 22 / 27 | 12 → 13 → 14 / 27 | 11 → 17 → 9 / 27 | 19 → 20 → 22 / 27 | — | Guide |
+| [game-art](game-art.json) | 10 → 12 → 10 / 18 | 6 → 5 → 11 / 18 | 12 → 10 → 10 / 18 | — | 8 → 12 → 10 / 18 | — | Guide |
+| [game-feel](game-feel.json) | 60 → 63 → 63 / 63 | 33 → 34 → 36 / 36 | — | — | — | — | Guide |
+| [difficulty-balancing](difficulty-balancing.json) | 159 → 157 → 159 / 159 | 36 → 37 → 38 / 39 | — | — | — | — | Guide |
+| [game-performance](game-performance.json) | 24 → 24 → 24 / 24 | 36 → 36 → 36 / 36 | — | — | — | — | Guide |
+| [multiplayer-rooms](multiplayer-rooms.json) | 30 → 30 → 30 / 30 | 39 → 39 → 39 / 39 | — | — | — | — | Guide |
+
+- **Original** replays the 54 previously scored programs and adds three independent attempts per revised entry. We verified the original program hashes and individual failures against [the earlier records](https://github.com/farworld-labs/remix-skills/tree/6e3137fec8e1fa91995d3bd4c8f9e6680f1e577f/evaluations).
+- **New** uses three fresh attempts per condition on each of nine different briefs. They cover [moving platforms, boosts, fast collisions, interrupted tutorials, room state, robot art, delivery decisions and two fault detection suites](probes/probes.js).
+- **Further tasks** include [a mountain goat, a mining trip, curling and flag capture](probes/third.js), [a salvage dive and a lighthouse](probes/last-probes.js), [a bird courier, a zero-based trek and a relay](probes/blind.js), and [a cooperative rescue](probes/extra.js). These reuse some mechanics and checks. A new theme alone gives limited evidence of transfer.
+- **Revisions** are exploratory. We compared each rewrite against the same controls on a given task. A is the first rewrite, B adds worked cases, C shortens the loop and room recipes, D revises pose, indexing and function guidance, E uses a short loop trace and F distinguishes a test entry point from its factory. The records keep all attempts in `runs`, including unsuccessful alternatives. The selected text is identified by `selectedRevision` and SHA-256. The full directory fingerprint covers examples as well.
+- **Scoring** uses the code protocol below. Each task specifies the same output budget for all three conditions. A complete HTML response for art can run if it exposes the requested functions. We pause its animation loop and call the drawing functions at fixed times. Programs with syntax errors or missing entry points earn zero. Rejecting the clean game voids all fault detections. For testing guides we also check that the revised suites accept every clean fixture across briefs. A revision that falls behind the prior guide on either of the first two briefs stays a guide.
+- **Limits** include one model, three attempts per condition and several iterations informed by earlier failures. These are descriptive results. There was no blinded player study. A disconnected limb can pass checks for stride, size and contrast. All game checks ran offline without player accounts or production games.
+
+## Original screen before revisions
+
+The table below preserves the earlier results and publication decisions. The links go to the latest records. See the [archived records](https://github.com/farworld-labs/remix-skills/tree/6e3137fec8e1fa91995d3bd4c8f9e6680f1e577f/evaluations) for the full original evidence.
+
 | Comparison | Unaided | With skill | Wins | Format |
 | --- | ---: | ---: | ---: | --- |
 | [core-game-loop](core-game-loop.json) | 12/24 | 16/24 | 2/3 | Guide |

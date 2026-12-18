@@ -7,6 +7,14 @@ description: Improve the first playable moments of a game, teach a mechanic thro
 
 Start with a fresh local save or isolated test profile. Preserve existing player progress. Record what appears before the first usable input, the first action that changes the game and the first moment a player can tell they succeeded.
 
+## Separate progress from the current gesture
+
+Persist only the real milestone and the player's preferences. Model the current attempt separately. Start with a usable scene and no automatic demonstration covering the target. A hint is optional assistance. On input, cancel it immediately and highlight the relevant destination. While holding, ignore idle timers. A failed release clears the highlight and permits retry. Consume a success only for an active attempt, then clear that attempt before advancing. A duplicate completion should do nothing.
+
+On pause or reload, discard in-flight gestures, highlights and pending hints. Ignore gameplay input during a pause. Rebuild from the saved milestone without replaying a reward. Derive skip availability from prior mastery. After the first real success, let the next example stand on its own, even after idle. Keep explicit help available. Use one hint selector for both automatic and requested cues so switching to reduced motion also replaces any active animation.
+
+Check each intermediate HUD state with a short replay. Try hesitation → input → interruption → delayed success, then a valid retry and a reload. A completed count alone can hide a stuck highlight or a stale instruction.
+
 ## Diagnose the point of confusion
 
 | Observation | Experiment | Evidence to look for |

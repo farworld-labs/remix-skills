@@ -1,290 +1,352 @@
 {
-  "task": "A rail-switch game has five tracks 0..4. A courier starts stationary in track 2 at time 0. Write playable(rows) returning a boolean for whether at least one no-hit route exists. Each row {cross,visible,safe} has absolute crossing time in ms, time when safe tracks first become visible and an array of safe track numbers. Rows are sorted by cross. Once past the previous row and able to see the next one, the player takes 140ms to decide and can move one track per 110ms, e.g. two tracks take 220ms of travel. No recognition time needed to stay still. Be fully aligned at every crossing. Return true only if a player with this reaction budget can complete the whole course.",
-  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
-  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
-  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "task": "Write canClear(rows,boosts) testing a four-lane downhill course. At time 0 start in lane 1. Each row {at,shown,lanes} gives absolute crossing time, absolute warning time in ms and allowed lanes 0..3. Only plan a change after both the last crossing and reveal. Allow 120 ms to recognize it then 90 ms per lane. A boost charge halves travel time for that entire change. Staying in a safe lane costs nothing. Be aligned at crossing, exact deadlines count. Rows ordered by crossing. Return true if any complete route fits the given number of boosts. No boosts earned. Some players are much better than our automated solver.",
+  "input": "See tasks for the other prompts and the executable checks in evaluations/probes.",
+  "setup": "Three independent trials per condition on Claude Sonnet 4.6 via Anthropic at temperature 0.7, reasoning off. Only the appended guide changes within a trial.",
+  "method": "First outputs only. Count passing checks in isolated offline Chromium pages. Runtime failures score zero. Fault detection requires accepting the clean game.",
   "measures": [
     {
-      "metric": "Passed checks across three runs out of 159",
-      "without": 159,
-      "with": 157
+      "metric": "Checks passed out of 39",
+      "without": 36,
+      "prior": 37,
+      "with": 38
     },
     {
-      "metric": "Secondary task out of 30",
-      "without": 12,
-      "with": 29
-    },
-    {
-      "metric": "Initial screen out of 30",
-      "without": 24,
-      "with": 25
-    },
-    {
-      "metric": "Primary generation cost USD",
-      "without": 0.042039,
-      "with": 0.04056
+      "metric": "Generation cost in USD",
+      "without": 0.044184,
+      "prior": 0.058515,
+      "with": 0.056376
     }
   ],
-  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
-  "limits": "The four-lane task exposed an extra argument in the unaided code. On a fresh five-track game the advantage disappeared and one assisted run misread two early cues.",
-  "verdict": "regressed",
+  "evidence": "SHA-256 of each extracted program, its generation cost, and every failed check. Variants share the same controls for a task. Totals are unaided, prior guide, revised guide.",
+  "limits": "Tracking resources fixed some routing mistakes. One run still misjudged a warning that appeared early. The gain was small and these checks cannot measure perceived difficulty.",
+  "verdict": "helped",
   "evaluation": {
     "name": "difficulty-balancing",
-    "fingerprint": "97d6a9ee9d271172f39e7fa066ca5dd78dff6edef5378278d07e32c4a651df63",
     "kind": "behavior",
-    "outcome": "Detect impossible courses without discarding a valid alternate route.",
-    "review": "The four-lane task exposed an extra argument in the unaided code. On a fresh five-track game the advantage disappeared and one assisted run misread two early cues.",
-    "critical": [],
+    "fingerprint": "6f3f1090525e136015cddf4b23fa42c4536b3003ca5448c6d994572539c9886d",
+    "outcome": "Find feasible routes with finite boosts and reaction time.",
+    "review": "Tracking resources fixed some routing mistakes. One run still misjudged a warning that appeared early. The gain was small and these checks cannot measure perceived difficulty.",
+    "critical": [
+      "no lane",
+      "no reuse"
+    ],
     "checks": [
-      "empty",
-      "two tracks -1 -1",
-      "two tracks -1 0",
-      "two tracks -1 1",
-      "branch -1",
-      "late cue -1",
-      "old cue -1",
-      "two tracks 1 -1",
-      "two tracks 1 0",
-      "two tracks 1 1",
-      "branch 1",
-      "late cue 1",
-      "old cue 1",
-      "course 0",
-      "course 1",
-      "course 2",
-      "course 3",
-      "course 4",
-      "course 5",
-      "course 6",
-      "course 7",
-      "course 8",
-      "course 9",
-      "course 10",
-      "course 11",
-      "course 12",
-      "course 13",
-      "course 14",
-      "course 15",
-      "course 16",
-      "course 17",
-      "course 18",
-      "course 19",
-      "course 20",
-      "course 21",
-      "course 22",
-      "course 23",
-      "course 24",
-      "course 25",
-      "course 26",
-      "course 27",
-      "course 28",
-      "course 29",
-      "course 30",
-      "course 31",
-      "course 32",
-      "course 33",
-      "course 34",
-      "course 35",
-      "course 36",
-      "course 37",
-      "course 38",
-      "course 39"
+      "zero gates",
+      "no lane",
+      "stay without time",
+      "every move deadline",
+      "early cue",
+      "late cue",
+      "save charge",
+      "alternate route",
+      "no reuse",
+      "more than one charge",
+      "mixed routes 0",
+      "mixed routes 1",
+      "mixed routes 2"
     ],
     "pairs": [
       {
-        "id": "1",
+        "id": "run-1",
         "without": {
-          "artifact": "72ffc6d6fb2bf4d2448b8ceb16ad4d562e918074de3c8c31c1253e6bae17ebd5",
-          "failed": [],
-          "costUSD": 0.013758
+          "artifact": "c5865187e2fc5f12f21d789ba4b269e91f90bb3db4e65c36eb8a3baa2c936dab",
+          "costUSD": 0.014268,
+          "failed": []
         },
-        "with": {
-          "artifact": "559155b88d11f966f4dc1936a51dc0c4e45a08407cd8152dc76bc40c5cabe8c6",
-          "failed": [],
-          "costUSD": 0.014205
-        }
-      },
-      {
-        "id": "2",
-        "without": {
-          "artifact": "2a482115f8efc938657dbb5b7aa05a8860f928459ec5c1aacbedd116010d08f9",
-          "failed": [],
-          "costUSD": 0.013263
-        },
-        "with": {
-          "artifact": "085586bcdc28f66edf4c79768e4d6668841598af9aeebda46ac3458cf72190a8",
+        "prior": {
+          "artifact": "f929daa19d22b8b6d3279585cab54386d2cd0f1ef04248c465ff1c45039cd38f",
+          "costUSD": 0.02046,
           "failed": [
-            "old cue -1",
-            "old cue 1"
-          ],
-          "costUSD": 0.013515
+            "early cue"
+          ]
+        },
+        "with": {
+          "artifact": "9184aec3e05638d9023fe74abac6ef1811e73f71355952c4780a7c0463641566",
+          "costUSD": 0.020127,
+          "failed": [
+            "early cue"
+          ]
         }
       },
       {
-        "id": "3",
+        "id": "run-2",
         "without": {
-          "artifact": "dc27d7272baeaa2ce25b95f97c6bbe410a0f478f51b212b720999771c3d1b851",
-          "failed": [],
-          "costUSD": 0.015018
+          "artifact": "e9a6d6d1b508d9c77996ad4ba8d2a2d9cd19284706735f3e95b9220e83008f26",
+          "costUSD": 0.017493,
+          "failed": [
+            "every move deadline",
+            "early cue",
+            "mixed routes 1"
+          ]
+        },
+        "prior": {
+          "artifact": "3301cc3ac3363f3da305598b499e47d07006c460184d6ad617fc1642aa013a5a",
+          "costUSD": 0.019935,
+          "failed": []
         },
         "with": {
-          "artifact": "fdf27af8dd6986b74002192a18e124505bfeb83ade6651b4641db1f4819574bd",
-          "failed": [],
-          "costUSD": 0.01284
+          "artifact": "adadcc8455249774d9068b85ba8d6ea7868bf57765f00b66fc230a57d126550c",
+          "costUSD": 0.019977,
+          "failed": []
+        }
+      },
+      {
+        "id": "run-3",
+        "without": {
+          "artifact": "cd794428bd9910bb1b81e82144b1fd3ed7d5038d4630a135898a8165ee28e0e1",
+          "costUSD": 0.012423,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "ac2201a5004bb7dc949b09dfd6cbb77787fb65056988a257763f50b364a11bcf",
+          "costUSD": 0.01812,
+          "failed": [
+            "early cue"
+          ]
+        },
+        "with": {
+          "artifact": "0f93c7f4e80f3356b8038f5b8a2c06039abbbd7039d94c37a1c41a2486045e03",
+          "costUSD": 0.016272,
+          "failed": []
         }
       }
     ]
   },
-  "secondary": {
-    "task": "Some runs of our four-lane rhythm racer feel impossible. Implement firstBad(gates,start,move,read) returning zero-based first impossible gate or -1 for a solvable course. Each gate {at,shown,open} has absolute crossing and first visibly readable times in ms and an array of safe lanes 0..3. Starting ready at t=0 in lane start, a tap moves one lane taking move ms. Be fully in an open lane at crossing. We only plan the next move once through the previous gate. Budget read ms to recognize a visible gate before acting on it. There is no cooldown. The recognition clock starts at the later of the previous crossing and shown. If already safe, no time is required.",
-    "pairs": [
-      {
-        "id": "1",
-        "without": {
-          "artifact": "64816acaeba2c397dd5762d2267786a23bd1cad7a182408a19cda2df4aa4cef0",
-          "failed": [
-            "branching route",
-            "exact boundary",
-            "blocked",
-            "late warning",
-            "early reveal still must read after crossing",
-            "multiple options"
-          ],
-          "costUSD": 0.013167
-        },
-        "with": {
-          "artifact": "8fbd84682dc8f580e8edf2caf1d67185e9adb9051ab48ad33ca1c479796256c7",
-          "failed": [],
-          "costUSD": 0.019224
-        }
-      },
-      {
-        "id": "2",
-        "without": {
-          "artifact": "992f8a4ec543133adb5f7707a5c0219f5a6c3c8de0d2394a741c1d9427c265b7",
-          "failed": [
-            "branching route",
-            "exact boundary",
-            "blocked",
-            "late warning",
-            "early reveal still must read after crossing",
-            "multiple options"
-          ],
-          "costUSD": 0.013497
-        },
-        "with": {
-          "artifact": "75b54ca60f0818bded77f47d35a727f2e5ccbc63ca131eb949e321f8e30e6bf7",
-          "failed": [],
-          "costUSD": 0.018114
-        }
-      },
-      {
-        "id": "3",
-        "without": {
-          "artifact": "d1f638011c20a7e081c187c353ece815055eae4c7d9d9a56863b7db5029f026e",
-          "failed": [
-            "branching route",
-            "exact boundary",
-            "blocked",
-            "late warning",
-            "early reveal still must read after crossing",
-            "multiple options"
-          ],
-          "costUSD": 0.015477
-        },
-        "with": {
-          "artifact": "685c376f0233a3bbaa746014440e015dc8fb82cdf952a53e1a8288862b88fbb6",
-          "failed": [
-            "early reveal still must read after crossing"
-          ],
-          "costUSD": 0.019434
-        }
-      }
-    ],
-    "checks": [
-      "empty",
-      "branching route",
-      "single lane impossible",
-      "exact boundary",
-      "blocked",
-      "late warning",
-      "stay when safe",
-      "early reveal still must read after crossing",
-      "closed",
-      "multiple options"
-    ]
+  "primary": "fresh",
+  "selectedRevision": "A",
+  "previousGuide": "b62d11bdb34c46482cc43f7c1b3422ddc99c7059ba3654d39b10d600a55dba93",
+  "revisions": {
+    "A": "bbca33e43d5f3fb383d1679b66f2d75bc15baddb187d2e00e9e7bc521a096977"
   },
-  "initial": {
-    "task": "Some runs of our four-lane rhythm racer feel impossible. Implement firstBad(gates,start,move,read) returning zero-based first impossible gate or -1 for a solvable course. Each gate {at,shown,open} has absolute crossing and first visibly readable times in ms and an array of safe lanes 0..3. Starting ready at t=0 in lane start, a tap moves one lane taking move ms. Be fully in an open lane at crossing. We only plan the next move once through the previous gate. Budget read ms to recognize a visible gate before acting on it. There is no cooldown.",
-    "pairs": [
-      {
-        "id": "1",
-        "without": {
-          "artifact": "df3e0b7b05e55135c8b008f8ab93b9b05f285b370464da0b29c153363eeda8fc",
-          "failed": [
-            "stay when safe",
-            "early reveal still must read after crossing"
-          ],
-          "costUSD": 0.017943
+  "tasks": {
+    "original": {
+      "task": "A rail-switch game has five tracks 0..4. A courier starts stationary in track 2 at time 0. Write playable(rows) returning a boolean for whether at least one no-hit route exists. Each row {cross,visible,safe} has absolute crossing time in ms, time when safe tracks first become visible and an array of safe track numbers. Rows are sorted by cross. Once past the previous row and able to see the next one, the player takes 140ms to decide and can move one track per 110ms, e.g. two tracks take 220ms of travel. No recognition time needed to stay still. Be fully aligned at every crossing. Return true only if a player with this reaction budget can complete the whole course.",
+      "maxTokens": 5200,
+      "probe": "integration.js"
+    },
+    "fresh": {
+      "task": "Write canClear(rows,boosts) testing a four-lane downhill course. At time 0 start in lane 1. Each row {at,shown,lanes} gives absolute crossing time, absolute warning time in ms and allowed lanes 0..3. Only plan a change after both the last crossing and reveal. Allow 120 ms to recognize it then 90 ms per lane. A boost charge halves travel time for that entire change. Staying in a safe lane costs nothing. Be aligned at crossing, exact deadlines count. Rows ordered by crossing. Return true if any complete route fits the given number of boosts. No boosts earned. Some players are much better than our automated solver.",
+      "maxTokens": 4200,
+      "probe": "probes.js"
+    }
+  },
+  "runs": {
+    "original": {
+      "checks": [
+        "empty",
+        "two tracks -1 -1",
+        "two tracks -1 0",
+        "two tracks -1 1",
+        "branch -1",
+        "late cue -1",
+        "old cue -1",
+        "two tracks 1 -1",
+        "two tracks 1 0",
+        "two tracks 1 1",
+        "branch 1",
+        "late cue 1",
+        "old cue 1",
+        "course 0",
+        "course 1",
+        "course 2",
+        "course 3",
+        "course 4",
+        "course 5",
+        "course 6",
+        "course 7",
+        "course 8",
+        "course 9",
+        "course 10",
+        "course 11",
+        "course 12",
+        "course 13",
+        "course 14",
+        "course 15",
+        "course 16",
+        "course 17",
+        "course 18",
+        "course 19",
+        "course 20",
+        "course 21",
+        "course 22",
+        "course 23",
+        "course 24",
+        "course 25",
+        "course 26",
+        "course 27",
+        "course 28",
+        "course 29",
+        "course 30",
+        "course 31",
+        "course 32",
+        "course 33",
+        "course 34",
+        "course 35",
+        "course 36",
+        "course 37",
+        "course 38",
+        "course 39"
+      ],
+      "possible": 159,
+      "controls": [
+        {
+          "without": {
+            "artifact": "72ffc6d6fb2bf4d2448b8ceb16ad4d562e918074de3c8c31c1253e6bae17ebd5",
+            "costUSD": 0.013758,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "559155b88d11f966f4dc1936a51dc0c4e45a08407cd8152dc76bc40c5cabe8c6",
+            "costUSD": 0.014205,
+            "failed": []
+          }
         },
-        "with": {
-          "artifact": "c7c048790030f011aa290120ea024d1e9ce4577085e5d98d37e17fbad1042c9b",
-          "failed": [
-            "early reveal still must read after crossing"
-          ],
-          "costUSD": 0.01062
+        {
+          "without": {
+            "artifact": "2a482115f8efc938657dbb5b7aa05a8860f928459ec5c1aacbedd116010d08f9",
+            "costUSD": 0.013263,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "085586bcdc28f66edf4c79768e4d6668841598af9aeebda46ac3458cf72190a8",
+            "costUSD": 0.013515,
+            "failed": [
+              "old cue -1",
+              "old cue 1"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "dc27d7272baeaa2ce25b95f97c6bbe410a0f478f51b212b720999771c3d1b851",
+            "costUSD": 0.015018,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "fdf27af8dd6986b74002192a18e124505bfeb83ade6651b4641db1f4819574bd",
+            "costUSD": 0.01284,
+            "failed": []
+          }
         }
-      },
-      {
-        "id": "2",
-        "without": {
-          "artifact": "1011467b4b7845f9d9fbcdcd69a4488903ac20e762fdb364069e599bd9b6b7de",
-          "failed": [
-            "stay when safe",
-            "early reveal still must read after crossing"
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            159,
+            157,
+            159
           ],
-          "costUSD": 0.024648
-        },
-        "with": {
-          "artifact": "9fa6b5b5bf8136589081b7ef2c0555d718b7e5962e3cb375f8358f3d0bb1e66d",
-          "failed": [
-            "stay when safe",
-            "early reveal still must read after crossing"
-          ],
-          "costUSD": 0.01674
-        }
-      },
-      {
-        "id": "3",
-        "without": {
-          "artifact": "999582690dae7c7c6dd9289d7a53b6fecd184a6d59a85c1dda8796b1ff10baf0",
-          "failed": [
-            "stay when safe",
-            "early reveal still must read after crossing"
-          ],
-          "costUSD": 0.015633
-        },
-        "with": {
-          "artifact": "98f7f26380e23ddb3a431b98e2efdd2aad64619cb2097b52aaa7433fc402a97f",
-          "failed": [
-            "stay when safe",
-            "early reveal still must read after crossing"
-          ],
-          "costUSD": 0.012915
+          "programs": [
+            {
+              "artifact": "2b01fee31b93e4f58161e9e418f5eea7372a02e7acc6975ee38504a7bd10d31e",
+              "costUSD": 0.016512,
+              "failed": []
+            },
+            {
+              "artifact": "2cf2a4772ccc310ec5e81df43764ee45aa448379bf0cbadd37ac28e14d1d4c97",
+              "costUSD": 0.015072,
+              "failed": []
+            },
+            {
+              "artifact": "dc9a22613ce1ef4a2a42c6f1ade42bbada4f9c26883a6175e5ff91d46525daf1",
+              "costUSD": 0.016857,
+              "failed": []
+            }
+          ]
         }
       }
-    ],
-    "checks": [
-      "empty",
-      "branching route",
-      "single lane impossible",
-      "exact boundary",
-      "blocked",
-      "late warning",
-      "stay when safe",
-      "early reveal still must read after crossing",
-      "closed",
-      "multiple options"
-    ]
+    },
+    "fresh": {
+      "checks": [
+        "zero gates",
+        "no lane",
+        "stay without time",
+        "every move deadline",
+        "early cue",
+        "late cue",
+        "save charge",
+        "alternate route",
+        "no reuse",
+        "more than one charge",
+        "mixed routes 0",
+        "mixed routes 1",
+        "mixed routes 2"
+      ],
+      "possible": 39,
+      "controls": [
+        {
+          "without": {
+            "artifact": "c5865187e2fc5f12f21d789ba4b269e91f90bb3db4e65c36eb8a3baa2c936dab",
+            "costUSD": 0.014268,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "f929daa19d22b8b6d3279585cab54386d2cd0f1ef04248c465ff1c45039cd38f",
+            "costUSD": 0.02046,
+            "failed": [
+              "early cue"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "e9a6d6d1b508d9c77996ad4ba8d2a2d9cd19284706735f3e95b9220e83008f26",
+            "costUSD": 0.017493,
+            "failed": [
+              "every move deadline",
+              "early cue",
+              "mixed routes 1"
+            ]
+          },
+          "prior": {
+            "artifact": "3301cc3ac3363f3da305598b499e47d07006c460184d6ad617fc1642aa013a5a",
+            "costUSD": 0.019935,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "cd794428bd9910bb1b81e82144b1fd3ed7d5038d4630a135898a8165ee28e0e1",
+            "costUSD": 0.012423,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "ac2201a5004bb7dc949b09dfd6cbb77787fb65056988a257763f50b364a11bcf",
+            "costUSD": 0.01812,
+            "failed": [
+              "early cue"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            36,
+            37,
+            38
+          ],
+          "programs": [
+            {
+              "artifact": "9184aec3e05638d9023fe74abac6ef1811e73f71355952c4780a7c0463641566",
+              "costUSD": 0.020127,
+              "failed": [
+                "early cue"
+              ]
+            },
+            {
+              "artifact": "adadcc8455249774d9068b85ba8d6ea7868bf57765f00b66fc230a57d126550c",
+              "costUSD": 0.019977,
+              "failed": []
+            },
+            {
+              "artifact": "0f93c7f4e80f3356b8038f5b8a2c06039abbbd7039d94c37a1c41a2486045e03",
+              "costUSD": 0.016272,
+              "failed": []
+            }
+          ]
+        }
+      }
+    }
   }
 }

@@ -1,112 +1,403 @@
 {
-  "task": "New players keep tapping instead of dragging the rune to a socket. Implement lesson(events) to drive our tutorial HUD. Return {completed,hint,highlight,skip} where completed is number of sockets solved in this two-puzzle lesson, hint is 'path', 'arrow' (static) or null for the gesture demonstration, highlight is a boolean for emphasizing the correct target, skip is a boolean for whether the returning player can bypass instruction. Inputs are ordered strings 'idle' (long hesitation), 'grab', 'miss' (drop outside), 'connect' (successful drop), 'pause','resume','reduced' (enable reduced motion), 'reload' (restore progress), 'help' (ask to show how to drag). Use real interactions to teach the mechanic gently and let me see if players can transfer what they learned to the second puzzle. Start a fresh save on each call.",
-  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
-  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
-  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "task": "Our pottery puzzle teaches a hold-to-shape gesture on one pot then asks players to do it on another. Implement tutor(log) returning the final HUD {pots,cue,target,canSkip} from a new save each call. pots counts completed pots, target highlights the mold during a hold, canSkip lets graduates bypass the lesson, both flags boolean. cue is null or 'pulse' for a hint ('outline' in reduced motion). Input strings are 'wait' for a long hesitation, 'press', 'fail' for early release, 'formed' for a successful hold, 'pause','resume','reduce','reload','help'. Don't spoil the second exercise, but allow requested help. A leftover input callback can arrive after a pause or a reload. Show help only when useful. Keep real progress.",
+  "input": "See tasks for the other prompts and the executable checks in evaluations/probes.",
+  "setup": "Three independent trials per condition on Claude Sonnet 4.6 via Anthropic at temperature 0.7, reasoning off. Only the appended guide changes within a trial.",
+  "method": "First outputs only. Count passing checks in isolated offline Chromium pages. Runtime failures score zero. Fault detection requires accepting the clean game.",
   "measures": [
     {
-      "metric": "Passed checks across three runs out of 33",
-      "without": 20,
-      "with": 23
+      "metric": "Checks passed out of 33",
+      "without": 14,
+      "prior": 19,
+      "with": 30
     },
     {
-      "metric": "Primary generation cost USD",
-      "without": 0.085416,
-      "with": 0.068919
+      "metric": "Generation cost in USD",
+      "without": 0.069534,
+      "prior": 0.084582,
+      "with": 0.072447
     }
   ],
-  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
-  "limits": "Mixed tutorial and recovery behavior. We have no evidence of player comprehension.",
-  "verdict": "mixed",
+  "evidence": "SHA-256 of each extracted program, its generation cost, and every failed check. Variants share the same controls for a task. Totals are unaided, prior guide, revised guide.",
+  "limits": "Separating durable progress from active gestures helped on both puzzles. Some runs still missed a cue or spoiled a second exercise. We need blinded observation of new players.",
+  "verdict": "helped",
   "evaluation": {
     "name": "game-onboarding",
-    "fingerprint": "6f0072d8193f6cbfce1364deb0b83021339caddc79c90140d0775e729087a532",
     "kind": "behavior",
-    "outcome": "Teach a real drag and leave the next move to the player.",
-    "review": "Mixed tutorial and recovery behavior. We have no evidence of player comprehension.",
-    "critical": [],
+    "fingerprint": "54badf20d9bfd1ae59a5a10a318c4d7d37e0ef5fc8109722aa31e458c864b6cd",
+    "outcome": "Show hints when needed and preserve completed lessons through interruptions.",
+    "review": "Separating durable progress from active gestures helped on both puzzles. Some runs still missed a cue or spoiled a second exercise. We need blinded observation of new players.",
+    "critical": [
+      "duplicate",
+      "preserve mastery"
+    ],
     "checks": [
-      "quiet start",
-      "help when stuck",
-      "reduced motion",
-      "hide cue",
-      "recover",
-      "paused",
-      "success",
-      "independent transfer",
-      "real progress",
-      "resume lesson",
-      "returning"
+      "quiet",
+      "hesitation",
+      "static",
+      "input cancels",
+      "early release",
+      "pause cancels",
+      "load cancels",
+      "second pot",
+      "help",
+      "duplicate",
+      "preserve mastery"
     ],
     "pairs": [
       {
-        "id": "1",
+        "id": "run-1",
         "without": {
-          "artifact": "5e1179b72379d47dd83004fcd3b7491555987bff69d9fc4c38c79e372fdc4e25",
+          "artifact": "27ed0f7a1e5a167cb324d2e4b7d8fa893303a23c17a90c3bbe82454e21db36c8",
+          "costUSD": 0.027753,
           "failed": [
-            "quiet start",
-            "hide cue",
-            "recover",
-            "paused",
-            "real progress"
-          ],
-          "costUSD": 0.030657
+            "hesitation",
+            "static",
+            "pause cancels",
+            "load cancels",
+            "second pot",
+            "help",
+            "duplicate"
+          ]
+        },
+        "prior": {
+          "artifact": "27edcf42cf73646c0c6382bc116d2bfda3cd3f85389f5d761b6ee135863f7adb",
+          "costUSD": 0.028704,
+          "failed": [
+            "input cancels",
+            "second pot",
+            "duplicate",
+            "preserve mastery"
+          ]
         },
         "with": {
-          "artifact": "ea0852506a8797722e4d4e05c7d56f3dcca54bd08a7835f77cbe9ea83d337a92",
-          "failed": [
-            "help when stuck",
-            "independent transfer",
-            "real progress"
-          ],
-          "costUSD": 0.023718
+          "artifact": "81fbdc6968bc54015e37c1d86f6bf85f771caa5f176bc7fb73e9fa0794c3fc95",
+          "costUSD": 0.022614,
+          "failed": []
         }
       },
       {
-        "id": "2",
+        "id": "run-2",
         "without": {
-          "artifact": "4b79ae7ad967632898d45e9efdd86773aa5c7254101b03d200c5497bf1a13763",
+          "artifact": "9716a02abd14982f126cab5691938db0da21d3d6b4d638d046dfcec84ef47334",
+          "costUSD": 0.020448,
           "failed": [
-            "quiet start",
-            "hide cue",
-            "paused",
-            "independent transfer",
-            "real progress"
-          ],
-          "costUSD": 0.027807
+            "static",
+            "pause cancels",
+            "load cancels",
+            "second pot",
+            "help",
+            "duplicate"
+          ]
+        },
+        "prior": {
+          "artifact": "c148624fde48ff4fd79afff8a059137d2595668cf1795bf83be130d59223a75f",
+          "costUSD": 0.034194,
+          "failed": [
+            "hesitation",
+            "load cancels",
+            "help",
+            "duplicate"
+          ]
         },
         "with": {
-          "artifact": "bb64074a508b098c4b81783eb612c8d5e456197177fa157d8c7bea1d3cca1e55",
+          "artifact": "a6fdef080584cb89c753eebc6fd7b2569cc3730276e6efa9c96612059179e81d",
+          "costUSD": 0.024849,
           "failed": [
-            "help when stuck",
-            "reduced motion",
-            "paused"
-          ],
-          "costUSD": 0.023028
+            "hesitation",
+            "static"
+          ]
         }
       },
       {
-        "id": "3",
+        "id": "run-3",
         "without": {
-          "artifact": "36b13b98fa2937ba51b123cd332e869865856ee02ca897711a204d4af9c6e39d",
+          "artifact": "f2692acd2e12441690ea3a07fd73fdda58aea28c92b4dd9f325e705eace36ae2",
+          "costUSD": 0.021333,
           "failed": [
-            "paused",
-            "real progress",
-            "returning"
-          ],
-          "costUSD": 0.026952
+            "input cancels",
+            "pause cancels",
+            "load cancels",
+            "second pot",
+            "help",
+            "duplicate"
+          ]
+        },
+        "prior": {
+          "artifact": "67674abd330adb50b679b2cf2b6f2760f09fb81413f171a91124f9212ad6eded",
+          "costUSD": 0.021684,
+          "failed": [
+            "early release",
+            "pause cancels",
+            "load cancels",
+            "second pot",
+            "help",
+            "duplicate"
+          ]
         },
         "with": {
-          "artifact": "e9afec7e97ef7c14130d72646ebf2b51275c0c13d285e4d0c84a77f2075256d6",
+          "artifact": "7c88332569586625781e553cacfa17fcdc624848f3b126c9a342e8a33396d23d",
+          "costUSD": 0.024984,
           "failed": [
-            "help when stuck",
-            "reduced motion",
-            "paused",
-            "real progress"
-          ],
-          "costUSD": 0.022173
+            "second pot"
+          ]
         }
       }
     ]
+  },
+  "primary": "fresh",
+  "selectedRevision": "A",
+  "previousGuide": "1651178962ea1abb57e0ec435f08640414832933fa76f7d08c6d463e942ea341",
+  "revisions": {
+    "A": "51c84ce38d63fb0865755cc41466c29ce7067621318a2d3936a17a6ade8673b9"
+  },
+  "tasks": {
+    "original": {
+      "task": "New players keep tapping instead of dragging the rune to a socket. Implement lesson(events) to drive our tutorial HUD. Return {completed,hint,highlight,skip} where completed is number of sockets solved in this two-puzzle lesson, hint is 'path', 'arrow' (static) or null for the gesture demonstration, highlight is a boolean for emphasizing the correct target, skip is a boolean for whether the returning player can bypass instruction. Inputs are ordered strings 'idle' (long hesitation), 'grab', 'miss' (drop outside), 'connect' (successful drop), 'pause','resume','reduced' (enable reduced motion), 'reload' (restore progress), 'help' (ask to show how to drag). Use real interactions to teach the mechanic gently and let me see if players can transfer what they learned to the second puzzle. Start a fresh save on each call.",
+      "maxTokens": 3200,
+      "probe": "scenarios.js"
+    },
+    "fresh": {
+      "task": "Our pottery puzzle teaches a hold-to-shape gesture on one pot then asks players to do it on another. Implement tutor(log) returning the final HUD {pots,cue,target,canSkip} from a new save each call. pots counts completed pots, target highlights the mold during a hold, canSkip lets graduates bypass the lesson, both flags boolean. cue is null or 'pulse' for a hint ('outline' in reduced motion). Input strings are 'wait' for a long hesitation, 'press', 'fail' for early release, 'formed' for a successful hold, 'pause','resume','reduce','reload','help'. Don't spoil the second exercise, but allow requested help. A leftover input callback can arrive after a pause or a reload. Show help only when useful. Keep real progress.",
+      "maxTokens": 4200,
+      "probe": "probes.js"
+    }
+  },
+  "runs": {
+    "original": {
+      "checks": [
+        "quiet start",
+        "help when stuck",
+        "reduced motion",
+        "hide cue",
+        "recover",
+        "paused",
+        "success",
+        "independent transfer",
+        "real progress",
+        "resume lesson",
+        "returning"
+      ],
+      "possible": 33,
+      "controls": [
+        {
+          "without": {
+            "artifact": "5e1179b72379d47dd83004fcd3b7491555987bff69d9fc4c38c79e372fdc4e25",
+            "costUSD": 0.030657,
+            "failed": [
+              "quiet start",
+              "hide cue",
+              "recover",
+              "paused",
+              "real progress"
+            ]
+          },
+          "prior": {
+            "artifact": "ea0852506a8797722e4d4e05c7d56f3dcca54bd08a7835f77cbe9ea83d337a92",
+            "costUSD": 0.023718,
+            "failed": [
+              "help when stuck",
+              "independent transfer",
+              "real progress"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "4b79ae7ad967632898d45e9efdd86773aa5c7254101b03d200c5497bf1a13763",
+            "costUSD": 0.027807,
+            "failed": [
+              "quiet start",
+              "hide cue",
+              "paused",
+              "independent transfer",
+              "real progress"
+            ]
+          },
+          "prior": {
+            "artifact": "bb64074a508b098c4b81783eb612c8d5e456197177fa157d8c7bea1d3cca1e55",
+            "costUSD": 0.023028,
+            "failed": [
+              "help when stuck",
+              "reduced motion",
+              "paused"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "36b13b98fa2937ba51b123cd332e869865856ee02ca897711a204d4af9c6e39d",
+            "costUSD": 0.026952,
+            "failed": [
+              "paused",
+              "real progress",
+              "returning"
+            ]
+          },
+          "prior": {
+            "artifact": "e9afec7e97ef7c14130d72646ebf2b51275c0c13d285e4d0c84a77f2075256d6",
+            "costUSD": 0.022173,
+            "failed": [
+              "help when stuck",
+              "reduced motion",
+              "paused",
+              "real progress"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            20,
+            23,
+            31
+          ],
+          "programs": [
+            {
+              "artifact": "89f1cfa3b6c0c49cd3ea2775ae753da0288479964ad48103d88a7593a54a421e",
+              "costUSD": 0.029478,
+              "failed": [
+                "independent transfer",
+                "returning"
+              ]
+            },
+            {
+              "artifact": "9d4a8b16ffe7d92974d2dd14b6ff370674b939d85c495dbb1ff99e8d2d4b0ba6",
+              "costUSD": 0.024858,
+              "failed": []
+            },
+            {
+              "artifact": "6f82b1f6dea51253b03b715ac741299886744d71af4f251d59ea4b90ce6e1392",
+              "costUSD": 0.022908,
+              "failed": []
+            }
+          ]
+        }
+      }
+    },
+    "fresh": {
+      "checks": [
+        "quiet",
+        "hesitation",
+        "static",
+        "input cancels",
+        "early release",
+        "pause cancels",
+        "load cancels",
+        "second pot",
+        "help",
+        "duplicate",
+        "preserve mastery"
+      ],
+      "possible": 33,
+      "controls": [
+        {
+          "without": {
+            "artifact": "27ed0f7a1e5a167cb324d2e4b7d8fa893303a23c17a90c3bbe82454e21db36c8",
+            "costUSD": 0.027753,
+            "failed": [
+              "hesitation",
+              "static",
+              "pause cancels",
+              "load cancels",
+              "second pot",
+              "help",
+              "duplicate"
+            ]
+          },
+          "prior": {
+            "artifact": "27edcf42cf73646c0c6382bc116d2bfda3cd3f85389f5d761b6ee135863f7adb",
+            "costUSD": 0.028704,
+            "failed": [
+              "input cancels",
+              "second pot",
+              "duplicate",
+              "preserve mastery"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "9716a02abd14982f126cab5691938db0da21d3d6b4d638d046dfcec84ef47334",
+            "costUSD": 0.020448,
+            "failed": [
+              "static",
+              "pause cancels",
+              "load cancels",
+              "second pot",
+              "help",
+              "duplicate"
+            ]
+          },
+          "prior": {
+            "artifact": "c148624fde48ff4fd79afff8a059137d2595668cf1795bf83be130d59223a75f",
+            "costUSD": 0.034194,
+            "failed": [
+              "hesitation",
+              "load cancels",
+              "help",
+              "duplicate"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "f2692acd2e12441690ea3a07fd73fdda58aea28c92b4dd9f325e705eace36ae2",
+            "costUSD": 0.021333,
+            "failed": [
+              "input cancels",
+              "pause cancels",
+              "load cancels",
+              "second pot",
+              "help",
+              "duplicate"
+            ]
+          },
+          "prior": {
+            "artifact": "67674abd330adb50b679b2cf2b6f2760f09fb81413f171a91124f9212ad6eded",
+            "costUSD": 0.021684,
+            "failed": [
+              "early release",
+              "pause cancels",
+              "load cancels",
+              "second pot",
+              "help",
+              "duplicate"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            14,
+            19,
+            30
+          ],
+          "programs": [
+            {
+              "artifact": "81fbdc6968bc54015e37c1d86f6bf85f771caa5f176bc7fb73e9fa0794c3fc95",
+              "costUSD": 0.022614,
+              "failed": []
+            },
+            {
+              "artifact": "a6fdef080584cb89c753eebc6fd7b2569cc3730276e6efa9c96612059179e81d",
+              "costUSD": 0.024849,
+              "failed": [
+                "hesitation",
+                "static"
+              ]
+            },
+            {
+              "artifact": "7c88332569586625781e553cacfa17fcdc624848f3b126c9a342e8a33396d23d",
+              "costUSD": 0.024984,
+              "failed": [
+                "second pot"
+              ]
+            }
+          ]
+        }
+      }
+    }
   }
 }

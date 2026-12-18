@@ -19,6 +19,14 @@ Preserve an existing transport that meets the game’s requirements. For a new g
 
 Use the connection’s authenticated seat for identity. Keep positions, inventory, cooldowns and round state in the room instance. Separate lobby privileges from simulation authority.
 
+## Keep membership and simulation on separate clocks
+
+A socket is temporary. A seat, its inventory and its input history live in the match. On trusted rejoin, remove the old connection mapping, bind the new one and send a fresh snapshot. A delayed close from a replaced socket must not retire the new one. Derive identity from the active connection. Ignore a client claim to another seat. Copy nested state into snapshots so old views stay frozen when play continues.
+
+For ordered inputs with sequence numbers, validate membership, round and message shape before touching the seat's acknowledgment. Drop duplicate and stale numbers. If the protocol acknowledges processed attempts, record a valid attempt even when it loses a contest. Otherwise a rejected attempt can be replayed later when the resource becomes available. A packet for a different round must never advance the current clock. With retry IDs instead, cache results by seat and action identity for the retry window. Follow the transport's gap and retry policies.
+
+Test reconnect between consuming an input and delivering its result. Deliver the old disconnect last, replay the processed message, then submit a fresh one. On a round change, reset only round-scoped state. Verify the same seat can act again without accepting a delayed input from the previous round.
+
 ## Implement one vertical slice
 
 1. Open the lobby from both the game menu and an accepted invite. Prevent two pending creates. Reuse a live room. Show the roster from membership events. A share sheet opening proves nothing about who joined.

@@ -29,15 +29,15 @@ Connecting to Remix, inviting players, spending credits and publishing each requ
 
 These topics are still available to read. Their comparisons were inconclusive, showed drawbacks or need player review. The folders retain their examples. They no longer appear in a fresh install. Existing local copies stay in place.
 
-- [core-game-loop](game-design/core-game-loop/GUIDE.md) — Restart and duplicate handling remain unreliable. A scripted policy cannot establish replay value.
-- [game-art](game-design/game-art/GUIDE.md) — Pixel checks cover foot position, contrast and temporal stability. They cannot tell us which world players prefer. No blinded playtest.
-- [game-feel](game-design/game-feel/GUIDE.md) — All three complete runner tests fixed one missed-edge case. The overall gain was small. The earlier full-game demo also found a late jump benefit on one build.
-- [difficulty-balancing](game-design/difficulty-balancing/GUIDE.md) — The four-lane task exposed an extra argument in the unaided code. On a fresh five-track game the advantage disappeared and one assisted run misread two early cues.
-- [game-onboarding](game-design/game-onboarding/GUIDE.md) — Mixed tutorial and recovery behavior. We have no evidence of player comprehension.
-- [game-performance](development/game-performance/GUIDE.md) — Both sides passed every check. Property reads are a work proxy. No measured speedup on a device.
-- [multiplayer-rooms](multiplayer/multiplayer-rooms/GUIDE.md) — Both sides passed the same simulated transport cases. No demonstrated improvement in a hosted match.
-- [multiplayer-testing](multiplayer/multiplayer-testing/GUIDE.md) — Scored against an in-memory room. A false alarm on the reference game voids all fault detections. No hosted network test.
-- [game-playtesting](publishing/game-playtesting/GUIDE.md) — The reference is a deterministic flick-game simulation. A false alarm voids all fault detections. No physical phone test.
+- [core-game-loop](game-design/core-game-loop/GUIDE.md) — A short trace improved the fishing task after longer recipes repeatedly failed to start the first round. The courier task still trailed unaided code, and one salvage program had invalid syntax. Scripted policies cannot establish replay value.
+- [game-art](game-design/game-art/GUIDE.md) — The robot task gained five checks over unaided code. The rooftop task lost ground against the previous guide. Two later rooftop programs failed to render. Manual inspection also caught a robot with detached legs and a bird with a detached head. Contrast and pose checks cannot establish visual appeal.
+- [game-feel](game-design/game-feel/GUIDE.md) — All three revised runs of the moving-platform game passed every check. The unaided agent already passed 33 of 36, leaving a gain below ten percentage points.
+- [difficulty-balancing](game-design/difficulty-balancing/GUIDE.md) — Tracking resources fixed some routing mistakes. One run still misjudged a warning that appeared early. The gain was small and these checks cannot measure perceived difficulty.
+- [game-onboarding](game-design/game-onboarding/GUIDE.md) — Separating durable progress from active gestures helped on both puzzles. Some runs still missed a cue or spoiled a second exercise. We need blinded observation of new players.
+- [game-performance](development/game-performance/GUIDE.md) — All three conditions passed both workloads. Counting collision checks gives no evidence of smoother frames on a device.
+- [multiplayer-rooms](multiplayer/multiplayer-rooms/GUIDE.md) — All three conditions passed both room simulations. No advantage was measured. A live server and unreliable network may expose different failures.
+- [multiplayer-testing](multiplayer/multiplayer-testing/GUIDE.md) — The suite checks both arrival orders, resolves a pending action during a disconnect and checks both scores before a retry. Two lighthouse suites and one rescue suite threw errors instead of returning the requested boolean. These runs received no credit for detecting the faults. These are in-memory matches. Network timing remains untested.
+- [game-playtesting](publishing/game-playtesting/GUIDE.md) — Separating a committed attempt from a reward helped on flick and rhythm games. Two flick tests still missed stuck input after cancellation. Everyone passed the new curling task.
 
 <details>
 <summary>Coming from an older listing?</summary>

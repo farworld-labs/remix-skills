@@ -1,82 +1,289 @@
 {
-  "task": "Implement room() for one authoritative treasure round. It returns a function receiving events and returning a snapshot {round,scores,gems} with round initially 1, scores initially {a:0,b:0}, gems initially ['x','y']. Events {type:'join',seat,conn} bind an authenticated seat a or b to a new connection ID, including reconnects. The server may also send {type:'next'} starting the next round, retaining players but resetting points and pickups. Player messages {type:'take',conn,round,seq,gem,seat} arrive in order of processing from transport conn, all other fields supplied by clients. seq increases from 1 per seat per round. Trusted movement is already verified. Award one point to the first valid collector. Make it safe for friends to reconnect and for multiple matches to run at once.",
-  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
-  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
-  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "task": "A team game with two seats R and S has reconnect and double-action bugs. Implement match() returning an event handler taking one message and returning a snapshot {round,owner,last}. Starts at round 1 with neutral relay owner null and last {R:0,S:0} the highest processed sequence per seat. Trusted {type:'bind',seat,socket} binds or replaces a connection. {type:'close',socket} can arrive late. {type:'reset'} starts the next round with seats still connected and reset relay and sequence numbers. {type:'claim',socket,round,seq,seat} comes over the given socket, payload seat is untrusted and should be ignored. Positive integer sequence numbers can skip. First valid claim owns the relay until reset. A legitimate attempt is processed even when it loses. Drop stale, malformed or disconnected messages. Return independent snapshots, allow multiple games.",
+  "input": "See tasks for the other prompts and the executable checks in evaluations/probes.",
+  "setup": "Three independent trials per condition on Claude Sonnet 4.6 via Anthropic at temperature 0.7, reasoning off. Only the appended guide changes within a trial.",
+  "method": "First outputs only. Count passing checks in isolated offline Chromium pages. Runtime failures score zero. Fault detection requires accepting the clean game.",
   "measures": [
     {
-      "metric": "Passed checks across three runs out of 30",
-      "without": 30,
-      "with": 30
+      "metric": "Checks passed out of 39",
+      "without": 39,
+      "prior": 39,
+      "with": 39
     },
     {
-      "metric": "Primary generation cost USD",
-      "without": 0.032211,
-      "with": 0.043566
+      "metric": "Generation cost in USD",
+      "without": 0.032691,
+      "prior": 0.043431,
+      "with": 0.049188
     }
   ],
-  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
-  "limits": "Both sides passed the same simulated transport cases. No demonstrated improvement in a hosted match.",
+  "evidence": "SHA-256 of each extracted program, its generation cost, and every failed check. Variants share the same controls for a task. Totals are unaided, prior guide, revised guide.",
+  "limits": "All three conditions passed both room simulations. No advantage was measured. A live server and unreliable network may expose different failures.",
   "verdict": "unchanged",
   "evaluation": {
     "name": "multiplayer-rooms",
-    "fingerprint": "0574b7a03b073b0989e04e52013676c8ffddeb4be80ab787219567660ee26567",
     "kind": "behavior",
-    "outcome": "Keep contested pickups and reconnects fair across rooms.",
-    "review": "Both sides passed the same simulated transport cases. No demonstrated improvement in a hosted match.",
-    "critical": [],
-    "checks": [
-      "contested",
+    "fingerprint": "4cc9ece911eee097cc41f377360d205a927cc6e57fd9aea26f1e36934e0706e6",
+    "outcome": "Keep seat identity and shared state correct through reconnects and old messages.",
+    "review": "All three conditions passed both room simulations. No advantage was measured. A live server and unreliable network may expose different failures.",
+    "critical": [
       "identity",
-      "retired connection",
-      "duplicate sequence",
-      "rejoin replay",
-      "previous round",
-      "next round",
-      "unseated",
-      "room isolation",
-      "snapshot isolation"
+      "no socket",
+      "retired",
+      "orphan",
+      "parallel rooms"
+    ],
+    "checks": [
+      "identity",
+      "no socket",
+      "losing seat",
+      "no rollback",
+      "late close",
+      "retired",
+      "orphan",
+      "new round",
+      "stale",
+      "malformed",
+      "reconnect",
+      "snapshot",
+      "parallel rooms"
     ],
     "pairs": [
       {
-        "id": "1",
+        "id": "run-1",
         "without": {
-          "artifact": "94cee341b1b6cc36e25defb747e0901c6fc0b4ef10931f5750f5235337d08f8a",
-          "failed": [],
-          "costUSD": 0.010782
+          "artifact": "e6f56aa2c4bceed59fc4d46b65b3619b679b522c2d36dc0f6f5eec1663431eef",
+          "costUSD": 0.011322,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "07acfcb6b93e271caeb8b4b577f0261446a9cf69807962e461a3d7b9eef0f278",
+          "costUSD": 0.014877,
+          "failed": []
         },
         "with": {
-          "artifact": "0ad87572e88fbf297e92ca6a61500c23f6dbe3587af50c7b76563b309cc03709",
-          "failed": [],
-          "costUSD": 0.015312
+          "artifact": "32df2048e2b1c61427d5faeca325f6d3d665a81ae3f1d5387d283cb7025d5f6f",
+          "costUSD": 0.015771,
+          "failed": []
         }
       },
       {
-        "id": "2",
+        "id": "run-2",
         "without": {
-          "artifact": "8ac56ac7f65ddc99ed9893eb2c168d5ea1f0c69187a69fbc7c64e5243d1f88d7",
-          "failed": [],
-          "costUSD": 0.010812
+          "artifact": "627e94a8b5000dcdc3cdcd8303d8c646285ea0f52f4062daa7da5eef9f46d2de",
+          "costUSD": 0.010692,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "17e4f3b3c516c5e645eb103a87b733a18c2bf029a5f2d6cd50283b17308b2426",
+          "costUSD": 0.014472,
+          "failed": []
         },
         "with": {
-          "artifact": "227418162fb064e0d4ce55722c92cd67e78c9f50c9c611c02b0c3442aff6bb24",
-          "failed": [],
-          "costUSD": 0.015177
+          "artifact": "66a7f71be9c70ad73f3e99f32bf10c7e56804104ff052a428528223c6d26d964",
+          "costUSD": 0.017466,
+          "failed": []
         }
       },
       {
-        "id": "3",
+        "id": "run-3",
         "without": {
-          "artifact": "3e02070b04a5f2a2056e671148abc78190c48160f28da2bf00b738a14ebec49b",
-          "failed": [],
-          "costUSD": 0.010617
+          "artifact": "20a96f61f61ebf6297e0efe382393a9e9abd4690a9427015c996e1d900db0771",
+          "costUSD": 0.010677,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "34191349d307b2827a628c2110986cd3eaefc2666a406cc884b93028e9486d61",
+          "costUSD": 0.014082,
+          "failed": []
         },
         "with": {
-          "artifact": "3ea4d16281719269d7fbea3601ef298ae8757ee73c70fd964e66a5a064d2de0d",
-          "failed": [],
-          "costUSD": 0.013077
+          "artifact": "fd028d85ce9338747ac05ada4fc37799a01c7f33a5603282379d38387e227e2d",
+          "costUSD": 0.015951,
+          "failed": []
         }
       }
     ]
+  },
+  "primary": "fresh",
+  "selectedRevision": "A",
+  "previousGuide": "d4b38c6fc878a2059f27d41b9bd42b80d77d883863282e9ca7536dda106683f5",
+  "revisions": {
+    "A": "c623df2862a21b412b043cb9790e6260bab297ba11829ec67787cbf80fb41bee"
+  },
+  "tasks": {
+    "original": {
+      "task": "Implement room() for one authoritative treasure round. It returns a function receiving events and returning a snapshot {round,scores,gems} with round initially 1, scores initially {a:0,b:0}, gems initially ['x','y']. Events {type:'join',seat,conn} bind an authenticated seat a or b to a new connection ID, including reconnects. The server may also send {type:'next'} starting the next round, retaining players but resetting points and pickups. Player messages {type:'take',conn,round,seq,gem,seat} arrive in order of processing from transport conn, all other fields supplied by clients. seq increases from 1 per seat per round. Trusted movement is already verified. Award one point to the first valid collector. Make it safe for friends to reconnect and for multiple matches to run at once.",
+      "maxTokens": 3200,
+      "probe": "scenarios.js"
+    },
+    "fresh": {
+      "task": "A team game with two seats R and S has reconnect and double-action bugs. Implement match() returning an event handler taking one message and returning a snapshot {round,owner,last}. Starts at round 1 with neutral relay owner null and last {R:0,S:0} the highest processed sequence per seat. Trusted {type:'bind',seat,socket} binds or replaces a connection. {type:'close',socket} can arrive late. {type:'reset'} starts the next round with seats still connected and reset relay and sequence numbers. {type:'claim',socket,round,seq,seat} comes over the given socket, payload seat is untrusted and should be ignored. Positive integer sequence numbers can skip. First valid claim owns the relay until reset. A legitimate attempt is processed even when it loses. Drop stale, malformed or disconnected messages. Return independent snapshots, allow multiple games.",
+      "maxTokens": 4200,
+      "probe": "probes.js"
+    }
+  },
+  "runs": {
+    "original": {
+      "checks": [
+        "contested",
+        "identity",
+        "retired connection",
+        "duplicate sequence",
+        "rejoin replay",
+        "previous round",
+        "next round",
+        "unseated",
+        "room isolation",
+        "snapshot isolation"
+      ],
+      "possible": 30,
+      "controls": [
+        {
+          "without": {
+            "artifact": "94cee341b1b6cc36e25defb747e0901c6fc0b4ef10931f5750f5235337d08f8a",
+            "costUSD": 0.010782,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "0ad87572e88fbf297e92ca6a61500c23f6dbe3587af50c7b76563b309cc03709",
+            "costUSD": 0.015312,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "8ac56ac7f65ddc99ed9893eb2c168d5ea1f0c69187a69fbc7c64e5243d1f88d7",
+            "costUSD": 0.010812,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "227418162fb064e0d4ce55722c92cd67e78c9f50c9c611c02b0c3442aff6bb24",
+            "costUSD": 0.015177,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "3e02070b04a5f2a2056e671148abc78190c48160f28da2bf00b738a14ebec49b",
+            "costUSD": 0.010617,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "3ea4d16281719269d7fbea3601ef298ae8757ee73c70fd964e66a5a064d2de0d",
+            "costUSD": 0.013077,
+            "failed": []
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            30,
+            30,
+            30
+          ],
+          "programs": [
+            {
+              "artifact": "a9593a55801b52529f0847ba6add1c9dbd121bba09c13bc94b9de1f3e9c42819",
+              "costUSD": 0.023016,
+              "failed": []
+            },
+            {
+              "artifact": "e60dcc0f8bc52e6cbdc8df071625d88ae9c5129d9da96edcfbf830f7deee3aa0",
+              "costUSD": 0.017466,
+              "failed": []
+            },
+            {
+              "artifact": "a2ec583c97693c72972444e2872b29b021510f27345a8975c58aa2dd76687e14",
+              "costUSD": 0.016026,
+              "failed": []
+            }
+          ]
+        }
+      }
+    },
+    "fresh": {
+      "checks": [
+        "identity",
+        "no socket",
+        "losing seat",
+        "no rollback",
+        "late close",
+        "retired",
+        "orphan",
+        "new round",
+        "stale",
+        "malformed",
+        "reconnect",
+        "snapshot",
+        "parallel rooms"
+      ],
+      "possible": 39,
+      "controls": [
+        {
+          "without": {
+            "artifact": "e6f56aa2c4bceed59fc4d46b65b3619b679b522c2d36dc0f6f5eec1663431eef",
+            "costUSD": 0.011322,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "07acfcb6b93e271caeb8b4b577f0261446a9cf69807962e461a3d7b9eef0f278",
+            "costUSD": 0.014877,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "627e94a8b5000dcdc3cdcd8303d8c646285ea0f52f4062daa7da5eef9f46d2de",
+            "costUSD": 0.010692,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "17e4f3b3c516c5e645eb103a87b733a18c2bf029a5f2d6cd50283b17308b2426",
+            "costUSD": 0.014472,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "20a96f61f61ebf6297e0efe382393a9e9abd4690a9427015c996e1d900db0771",
+            "costUSD": 0.010677,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "34191349d307b2827a628c2110986cd3eaefc2666a406cc884b93028e9486d61",
+            "costUSD": 0.014082,
+            "failed": []
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            39,
+            39,
+            39
+          ],
+          "programs": [
+            {
+              "artifact": "32df2048e2b1c61427d5faeca325f6d3d665a81ae3f1d5387d283cb7025d5f6f",
+              "costUSD": 0.015771,
+              "failed": []
+            },
+            {
+              "artifact": "66a7f71be9c70ad73f3e99f32bf10c7e56804104ff052a428528223c6d26d964",
+              "costUSD": 0.017466,
+              "failed": []
+            },
+            {
+              "artifact": "fd028d85ce9338747ac05ada4fc37799a01c7f33a5603282379d38387e227e2d",
+              "costUSD": 0.015951,
+              "failed": []
+            }
+          ]
+        }
+      }
+    }
   }
 }

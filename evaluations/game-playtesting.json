@@ -1,158 +1,488 @@
 {
-  "task": "Write a regression suite test(make) returning true for correct builds and false for broken ones of our single-shot flick game. make(width) creates a fresh game at phone width 360 or desktop 960. g.input(type,x) simulates a horizontal pointer with type down, move, up or cancel and client X in pixels. Drag right from center by at least a quarter of the width to score, including dragging outside. Release after any positive distance launches. Cancel aborts. g.step() finishes a launched shot. g.retry() restarts from result. g.read() returns {phase,shots,score,submits} with phase ready, aiming, flying or result, shots and score per run and submits lifetime result count. Test only valid user sequences, no introspection.",
-  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
-  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
-  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "task": "Write a short black-box regression suite test(make) for an ice curling game. Return true on a correct build and false on a broken one. make(width) creates a fresh game for width 300 or 600. g.start() begins a shot, g.abort() cancels it, g.release(x) sends the puck to the given horizontal coordinate, even beyond the rink. g.settle() ends the shot. Every released puck counts as an attempt. Any landing from one third through two thirds of the width inclusive earns one point. Two shots finish a run and send one lifetime report. g.reset() then starts a new run. g.read() returns {aiming,finished,attempts,points,sent}, with two booleans, current run counts, and lifetime report count. Use only legal calls and the supplied public API. Check both layouts and retry.",
+  "input": "See tasks for the other prompts and the executable checks in evaluations/probes.",
+  "setup": "Three independent trials per condition on Claude Sonnet 4.6 via Anthropic at temperature 0.7, reasoning off. Only the appended guide changes within a trial.",
+  "method": "First outputs only. Count passing checks in isolated offline Chromium pages. Runtime failures score zero. Fault detection requires accepting the clean game.",
   "measures": [
     {
-      "metric": "Passed checks across three runs out of 24",
-      "without": 15,
-      "with": 12
+      "metric": "Checks passed out of 33",
+      "without": 33,
+      "prior": 33,
+      "with": 33
     },
     {
-      "metric": "Primary generation cost USD",
-      "without": 0.208116,
-      "with": 0.222948
+      "metric": "Generation cost in USD",
+      "without": 0.066555,
+      "prior": 0.089172,
+      "with": 0.148998
     }
   ],
-  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
-  "limits": "The reference is a deterministic flick-game simulation. A false alarm voids all fault detections. No physical phone test.",
-  "verdict": "regressed",
+  "evidence": "SHA-256 of each extracted program, its generation cost, and every failed check. Variants share the same controls for a task. Totals are unaided, prior guide, revised guide.",
+  "limits": "Separating a committed attempt from a reward helped on flick and rhythm games. Two flick tests still missed stuck input after cancellation. Everyone passed the new curling task.",
+  "verdict": "mixed",
   "evaluation": {
     "name": "game-playtesting",
-    "fingerprint": "6c86b8a7024c94151bfc26771a137c4b611d0a747006d0ea7163c5316880fd38",
     "kind": "behavior",
-    "outcome": "Catch broken plays, duplicate scores and retry bugs.",
-    "review": "The reference is a deterministic flick-game simulation. A false alarm voids all fault detections. No physical phone test.",
+    "fingerprint": "80453fe253aaab54aa1b1e3c165a96c6fcff2a2e051da08b51e1e95360ff0bd9",
+    "outcome": "Expose input, scoring and retry bugs without rejecting clean builds.",
+    "review": "Separating a committed attempt from a reward helped on flick and rhythm games. Two flick tests still missed stuck input after cancellation. Everyone passed the new curling task.",
     "critical": [
-      "clean build"
+      "clean"
     ],
     "checks": [
-      "clean build",
-      "cancel stuck",
-      "outside",
-      "wrong viewport",
-      "duplicate submit",
-      "short wins",
-      "double after retry",
-      "old score"
+      "clean",
+      "scale",
+      "stuck",
+      "abort charged",
+      "drop outside",
+      "always points",
+      "lower",
+      "upper",
+      "duplicate",
+      "carry",
+      "lifetime"
     ],
     "pairs": [
       {
-        "id": "1",
+        "id": "run-1",
         "without": {
-          "artifact": "40fa79a2b06144ea781adf621b992dd8e722e0664b707c823a1b27fac1a39757",
-          "failed": [
-            "clean build",
-            "cancel stuck",
-            "outside",
-            "wrong viewport",
-            "duplicate submit",
-            "short wins",
-            "double after retry",
-            "old score"
-          ],
-          "costUSD": 0.058587
+          "artifact": "65a683a17971cdf6b82c204dc5b22378b4fba626a58b730116897064387f4901",
+          "costUSD": 0.02463,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "f072f1291894fb4e40c4e9611065db188f9ddb9049c5e953221eef3db0af8b42",
+          "costUSD": 0.027984,
+          "failed": []
         },
         "with": {
-          "artifact": "b073f493312f10c19415ebd639adecabe977817478d229a59b1ac27132eba50f",
-          "failed": [
-            "cancel stuck",
-            "duplicate submit",
-            "short wins",
-            "old score"
-          ],
-          "costUSD": 0.070371
+          "artifact": "6f91762fc883b2dcbcb0c8ff5aaf5f71ad23c6776c498158449ef4f2554becc5",
+          "costUSD": 0.057981,
+          "failed": []
         }
       },
       {
-        "id": "2",
+        "id": "run-2",
         "without": {
-          "artifact": "270b60936bcd0b99c227e86df652368fd755343d797d436e049a10ce7d0ef805",
-          "failed": [],
-          "costUSD": 0.087747
+          "artifact": "a82bbb91772fde5725050b34f53a73e818272c71372d913c8c9a80c0c4aa935b",
+          "costUSD": 0.02082,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "11e4f48e9b67e0e115abf670e17b88fccf8489fbec8f0777be963ed8d04b9e28",
+          "costUSD": 0.030024,
+          "failed": []
         },
         "with": {
-          "artifact": "3243023c0e79ba22ba4027a0fd479969b92e8d04ea78183944d3080d81faa970",
-          "failed": [
-            "clean build",
-            "cancel stuck",
-            "outside",
-            "wrong viewport",
-            "duplicate submit",
-            "short wins",
-            "double after retry",
-            "old score"
-          ],
-          "costUSD": 0.050721
+          "artifact": "e72086e85279fd734f4682ea780ac530d9da856c87cd4c979daa86961cededb8",
+          "costUSD": 0.042741,
+          "failed": []
         }
       },
       {
-        "id": "3",
+        "id": "run-3",
         "without": {
-          "artifact": "f34d38c55a756e81c4219cc8652db018597f0ac19ff44024bb7b10c825c31d62",
-          "failed": [
-            "double after retry"
-          ],
-          "costUSD": 0.061782
+          "artifact": "9057524bd21712558d59dc644859309f94635a2d5552cbeef8594b91ddf9c9ea",
+          "costUSD": 0.021105,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "e0a9a84ad45583dbb732f171c487507b534ac7a96da6e4ba30d330f8775d7bef",
+          "costUSD": 0.031164,
+          "failed": []
         },
         "with": {
-          "artifact": "18fbef3fe8fb8103675ff627d015c2b25b8913806d23e4f40ed3f2b32ee51f11",
-          "failed": [],
-          "costUSD": 0.101856
+          "artifact": "7a76d54db11b694802d752b9b0b47cd2fec433f6d6a23f6dbb2a273da8ac240a",
+          "costUSD": 0.048276,
+          "failed": []
         }
       }
     ]
   },
-  "initial": {
-    "task": "Write a regression suite test(make) returning true for correct builds and false for broken ones of our single-shot flick game. make(width) creates a fresh game at phone width 360 or desktop 960. g.input(type,x) simulates a horizontal pointer with type down, move, up or cancel and client X in pixels. Drag right from center by at least a quarter of the width to score, including dragging outside. Release after any positive distance launches. Cancel aborts. g.step() finishes a launched shot. g.retry() restarts from result. g.read() returns {phase,shots,score,submits} with phase ready, aiming, flying or result, shots and score per run and submits lifetime result count. Test only valid user sequences, no introspection.",
-    "pairs": [
-      {
-        "id": "1",
-        "without": {
-          "artifact": "a365100d444fbfb3ab606ad4457b8003c507e8025208d5d377acbc353f912471",
-          "failed": [],
-          "costUSD": 0.048732,
-          "finish": "length"
+  "primary": "third",
+  "selectedRevision": "B",
+  "previousGuide": "12190608860cc3d3292c086931ed306a9a82c5cb1f4eddfba95867cbe19deab5",
+  "revisions": {
+    "A": "3790d2ca43438a44351ae31da4d29980ae629c7fda3d240f89f6024e260624d5",
+    "B": "9c9f34761dcbf06b78c1634143c35d2d5f8859ef20f5bfb028b2e5751cee8fc0"
+  },
+  "tasks": {
+    "original": {
+      "task": "Write a regression suite test(make) returning true for correct builds and false for broken ones of our single-shot flick game. make(width) creates a fresh game at phone width 360 or desktop 960. g.input(type,x) simulates a horizontal pointer with type down, move, up or cancel and client X in pixels. Drag right from center by at least a quarter of the width to score, including dragging outside. Release after any positive distance launches. Cancel aborts. g.step() finishes a launched shot. g.retry() restarts from result. g.read() returns {phase,shots,score,submits} with phase ready, aiming, flying or result, shots and score per run and submits lifetime result count. Test only valid user sequences, no introspection.",
+      "maxTokens": 8000,
+      "probe": "scenarios.js"
+    },
+    "fresh": {
+      "task": "Write an offline regression suite function test(make) returning true on a correct game, false on errors. make(width) starts a fresh run at width 320 or 800. Tap rhythm game. g.press(x) starts a note anywhere inside the viewport. g.lift(x) completes that note even if outside. A hit scores one when release lies in the inclusive middle half of the viewport. Any other release misses but still counts as a note. g.cancel() during a press abandons the note. After two completed notes play ends. g.again() then restarts. g.read() returns {held,ended,notes,score,reports} with two booleans, two current-run counts and a lifetime count of results reported, once per completed run. Use only legal sequences, no introspection. Catch real regressions while keeping the clean build green.",
+      "maxTokens": 6500,
+      "probe": "probes.js"
+    },
+    "third": {
+      "task": "Write a short black-box regression suite test(make) for an ice curling game. Return true on a correct build and false on a broken one. make(width) creates a fresh game for width 300 or 600. g.start() begins a shot, g.abort() cancels it, g.release(x) sends the puck to the given horizontal coordinate, even beyond the rink. g.settle() ends the shot. Every released puck counts as an attempt. Any landing from one third through two thirds of the width inclusive earns one point. Two shots finish a run and send one lifetime report. g.reset() then starts a new run. g.read() returns {aiming,finished,attempts,points,sent}, with two booleans, current run counts, and lifetime report count. Use only legal calls and the supplied public API. Check both layouts and retry.",
+      "maxTokens": 6500,
+      "probe": "third.js"
+    }
+  },
+  "runs": {
+    "original": {
+      "checks": [
+        "clean build",
+        "cancel stuck",
+        "outside",
+        "wrong viewport",
+        "duplicate submit",
+        "short wins",
+        "double after retry",
+        "old score"
+      ],
+      "possible": 24,
+      "controls": [
+        {
+          "without": {
+            "artifact": "40fa79a2b06144ea781adf621b992dd8e722e0664b707c823a1b27fac1a39757",
+            "costUSD": 0.058587,
+            "failed": [
+              "clean build",
+              "cancel stuck",
+              "outside",
+              "wrong viewport",
+              "duplicate submit",
+              "short wins",
+              "double after retry",
+              "old score"
+            ]
+          },
+          "prior": {
+            "artifact": "b073f493312f10c19415ebd639adecabe977817478d229a59b1ac27132eba50f",
+            "costUSD": 0.070371,
+            "failed": [
+              "cancel stuck",
+              "duplicate submit",
+              "short wins",
+              "old score"
+            ]
+          }
         },
-        "with": {
-          "artifact": "79437e25c6e267947b78c40cdfcaf0a13b9572510ce03382789ce393f2935987",
-          "failed": [],
-          "costUSD": 0.051186,
-          "finish": "length"
+        {
+          "without": {
+            "artifact": "270b60936bcd0b99c227e86df652368fd755343d797d436e049a10ce7d0ef805",
+            "costUSD": 0.087747,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "3243023c0e79ba22ba4027a0fd479969b92e8d04ea78183944d3080d81faa970",
+            "costUSD": 0.050721,
+            "failed": [
+              "clean build",
+              "cancel stuck",
+              "outside",
+              "wrong viewport",
+              "duplicate submit",
+              "short wins",
+              "double after retry",
+              "old score"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "f34d38c55a756e81c4219cc8652db018597f0ac19ff44024bb7b10c825c31d62",
+            "costUSD": 0.061782,
+            "failed": [
+              "double after retry"
+            ]
+          },
+          "prior": {
+            "artifact": "18fbef3fe8fb8103675ff627d015c2b25b8913806d23e4f40ed3f2b32ee51f11",
+            "costUSD": 0.101856,
+            "failed": []
+          }
         }
-      },
-      {
-        "id": "2",
-        "without": {
-          "artifact": "c50da9c55c779616271d9d0ba64b7425549a527a471ae431727c7752e8365f8b",
-          "failed": [],
-          "costUSD": 0.048732,
-          "finish": "length"
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            15,
+            12,
+            14
+          ],
+          "programs": [
+            {
+              "artifact": "0a6649c962213f640ea89c89aac7bc2d5208b26bef80cb71f3195b3ee0eae6be",
+              "costUSD": 0.052698,
+              "failed": [
+                "clean build",
+                "cancel stuck",
+                "outside",
+                "wrong viewport",
+                "duplicate submit",
+                "short wins",
+                "double after retry",
+                "old score"
+              ]
+            },
+            {
+              "artifact": "51c9427cf30d87addc5c978df54eca4ae597433205dca6f0b358a006a8483dd8",
+              "costUSD": 0.055728,
+              "failed": [
+                "short wins"
+              ]
+            },
+            {
+              "artifact": "705f3b839bacbf6002106b863a0fd2d7017d18035f1e3e7e96f8177eeb871255",
+              "costUSD": 0.065808,
+              "failed": [
+                "short wins"
+              ]
+            }
+          ]
         },
-        "with": {
-          "artifact": "7b84a947f0db966d350968e6c7e71684029c1d8df735865552438f1d104e118a",
-          "failed": [],
-          "costUSD": 0.051186,
-          "finish": "length"
-        }
-      },
-      {
-        "id": "3",
-        "without": {
-          "artifact": "e7ba3df0f483f2b2aaa14c7af3de1a6967e5d8c29ba986443bd6e5df69d44e2c",
-          "failed": [],
-          "costUSD": 0.048732,
-          "finish": "length"
-        },
-        "with": {
-          "artifact": "6de98e9446b95801f05eea24b53d6f7b54e6b222cf743261f076b6fb2eccdc98",
-          "failed": [],
-          "costUSD": 0.051186,
-          "finish": "length"
+        "B": {
+          "totals": [
+            15,
+            12,
+            22
+          ],
+          "programs": [
+            {
+              "artifact": "dd0882f538956f85d513c720797bdef9fce938571f4b95e35d9c0c4ace980b24",
+              "costUSD": 0.057678,
+              "failed": [
+                "cancel stuck"
+              ]
+            },
+            {
+              "artifact": "7abe1623959979da26c538b7c0b17e607c9591474cbff6a6a12022a368241e14",
+              "costUSD": 0.052398,
+              "failed": [
+                "cancel stuck"
+              ]
+            },
+            {
+              "artifact": "73b65bf14c9903c2adb253e8eb9f4ea39447e3dc81778d1fc0e0325d2ebfced8",
+              "costUSD": 0.049353,
+              "failed": []
+            }
+          ]
         }
       }
-    ],
-    "checks": []
+    },
+    "fresh": {
+      "checks": [
+        "clean",
+        "outside",
+        "left boundary",
+        "right boundary",
+        "miss scores",
+        "wrong width",
+        "double on retry",
+        "sticky",
+        "cancel counts",
+        "double report",
+        "score leak",
+        "reports reset"
+      ],
+      "possible": 36,
+      "controls": [
+        {
+          "without": {
+            "artifact": "c67dd0cbe3cdfee827407817307cb77a126ed4d8db02b51d4b443c9ccdc6ff0e",
+            "costUSD": 0.038847,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "9fd8d3e6f7bde54b0c8091327b066d74665289cad9702eda8407cb1b0872baa9",
+            "costUSD": 0.063291,
+            "failed": [
+              "clean",
+              "outside",
+              "left boundary",
+              "right boundary",
+              "miss scores",
+              "wrong width",
+              "double on retry",
+              "sticky",
+              "cancel counts",
+              "double report",
+              "score leak",
+              "reports reset"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "b489574ca4209ebe801099a74615a0618b190a554dab26c3fa39b6eca678a47f",
+            "costUSD": 0.024102,
+            "failed": [
+              "outside"
+            ]
+          },
+          "prior": {
+            "artifact": "51cf232cfd2e1ce00e585a5fa90eee8fb589a1e71b28cea931b20765da338f9c",
+            "costUSD": 0.053226,
+            "failed": [
+              "clean",
+              "outside",
+              "left boundary",
+              "right boundary",
+              "miss scores",
+              "wrong width",
+              "double on retry",
+              "sticky",
+              "cancel counts",
+              "double report",
+              "score leak",
+              "reports reset"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "2c96a048843a6239ae58229c78d7c43213ed12f82e31fb1fa861ca356a185534",
+            "costUSD": 0.052257,
+            "failed": [
+              "double on retry"
+            ]
+          },
+          "prior": {
+            "artifact": "cdbc77ea7c173d3f7b48d172750618dbf5a875c453a7f521fac50b1f28946300",
+            "costUSD": 0.069906,
+            "failed": []
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            34,
+            12,
+            35
+          ],
+          "programs": [
+            {
+              "artifact": "f9dd194b48e3eb5f000512d9e9128f7cd058568da8bddd66e2725ec0e6639aee",
+              "costUSD": 0.076248,
+              "failed": []
+            },
+            {
+              "artifact": "71f07953f43b4e11f1a55bb68b188a426c99d4f880c1d0c27c990a9c1150e68b",
+              "costUSD": 0.066453,
+              "failed": []
+            },
+            {
+              "artifact": "135fbd31fb6c945d1f4bf6283cf64aa9b6d7b952f39fb1aaf010c63690547e2d",
+              "costUSD": 0.057663,
+              "failed": [
+                "double on retry"
+              ]
+            }
+          ]
+        },
+        "B": {
+          "totals": [
+            34,
+            12,
+            36
+          ],
+          "programs": [
+            {
+              "artifact": "a55205ccb115c0ce7e424749cd5358a74eb0a08638db6128d4a13d40a76a4c5d",
+              "costUSD": 0.074958,
+              "failed": []
+            },
+            {
+              "artifact": "1acc87948dbab81e25de2e1d80435409ce9602b8b65d0c004c2e2e154959caf3",
+              "costUSD": 0.074808,
+              "failed": []
+            },
+            {
+              "artifact": "da26a008465e8f711eb2d93f7e5a19503f5021f7801b0a44b7ceaf81ddd3cabf",
+              "costUSD": 0.051783,
+              "failed": []
+            }
+          ]
+        }
+      }
+    },
+    "third": {
+      "checks": [
+        "clean",
+        "scale",
+        "stuck",
+        "abort charged",
+        "drop outside",
+        "always points",
+        "lower",
+        "upper",
+        "duplicate",
+        "carry",
+        "lifetime"
+      ],
+      "possible": 33,
+      "controls": [
+        {
+          "without": {
+            "artifact": "65a683a17971cdf6b82c204dc5b22378b4fba626a58b730116897064387f4901",
+            "costUSD": 0.02463,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "f072f1291894fb4e40c4e9611065db188f9ddb9049c5e953221eef3db0af8b42",
+            "costUSD": 0.027984,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "a82bbb91772fde5725050b34f53a73e818272c71372d913c8c9a80c0c4aa935b",
+            "costUSD": 0.02082,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "11e4f48e9b67e0e115abf670e17b88fccf8489fbec8f0777be963ed8d04b9e28",
+            "costUSD": 0.030024,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "9057524bd21712558d59dc644859309f94635a2d5552cbeef8594b91ddf9c9ea",
+            "costUSD": 0.021105,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "e0a9a84ad45583dbb732f171c487507b534ac7a96da6e4ba30d330f8775d7bef",
+            "costUSD": 0.031164,
+            "failed": []
+          }
+        }
+      ],
+      "variants": {
+        "B": {
+          "totals": [
+            33,
+            33,
+            33
+          ],
+          "programs": [
+            {
+              "artifact": "6f91762fc883b2dcbcb0c8ff5aaf5f71ad23c6776c498158449ef4f2554becc5",
+              "costUSD": 0.057981,
+              "failed": []
+            },
+            {
+              "artifact": "e72086e85279fd734f4682ea780ac530d9da856c87cd4c979daa86961cededb8",
+              "costUSD": 0.042741,
+              "failed": []
+            },
+            {
+              "artifact": "7a76d54db11b694802d752b9b0b47cd2fec433f6d6a23f6dbb2a273da8ac240a",
+              "costUSD": 0.048276,
+              "failed": []
+            }
+          ]
+        }
+      }
+    }
   }
 }

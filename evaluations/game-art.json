@@ -1,199 +1,855 @@
 {
-  "task": "Draw the playable frame of an original side-scrolling arcade game in Canvas 2D. A brave red squirrel courier carrying a satchel sprints right along tiled rooftops above a cool mountain village before sunrise. Make it beautiful and immediately readable at phone size. Implement paint(ctx,x,y,t) on a 360 by 300 canvas. x,y is the point at the runner's feet. t is elapsed seconds. Make a visible stride. Two fixed rectangular rooftops span x=0..184 and x=246..360 with tops at y=218. Keep the lethal gap clearly visible. No UI or text, no assets. Use a separate function hero(ctx,x,y,t) drawing just the character in the same world coordinates on a transparent canvas and call it in paint. Return JavaScript only.",
-  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
-  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
-  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "task": "Design a striking action frame for a mobile game set in an archipelago of floating gardens. A little masked bird courier in an indigo rain cape runs right on two floating garden islands. Golden hour, a distant glasshouse, trailing vines and soft cloud banks far below. Make the hero and the jump instantly legible at a glance. Canvas 384x320. Implement scene(ctx,x,y,t) invoking actor(ctx,x,y,t). The latter also draws the running bird alone, around 70 pixels tall, from its foot anchor x,y with t in seconds. Animate the stride. Garden edges are level at y=226 from x=0..172 and x=240..384 with only air in between. No lettering or external resources.",
+  "input": "See tasks for the other prompts and the executable checks in evaluations/probes.",
+  "setup": "Three independent trials per condition on Claude Sonnet 4.6 via Anthropic at temperature 0.7, reasoning off. Only the appended guide changes within a trial.",
+  "method": "First outputs only. Count passing checks in isolated offline Chromium pages. Runtime failures score zero. Fault detection requires accepting the clean game.",
   "measures": [
     {
-      "metric": "Passed checks across three runs out of 18",
-      "without": 10,
-      "with": 12
+      "metric": "Checks passed out of 18",
+      "without": 8,
+      "prior": 12,
+      "with": 10
     },
     {
-      "metric": "Initial screen out of 18",
-      "without": 3,
-      "with": 0
-    },
-    {
-      "metric": "Primary generation cost USD",
-      "without": 0.281991,
-      "with": 0.372633
+      "metric": "Generation cost in USD",
+      "without": 0.337221,
+      "prior": 0.425058,
+      "with": 0.443802
     }
   ],
-  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
-  "limits": "Pixel checks cover foot position, contrast and temporal stability. They cannot tell us which world players prefer. No blinded playtest.",
+  "evidence": "SHA-256 of each extracted program, its generation cost, and every failed check. Variants share the same controls for a task. Totals are unaided, prior guide, revised guide.",
+  "limits": "The robot task gained five checks over unaided code. The rooftop task lost ground against the previous guide. Two later rooftop programs failed to render. Manual inspection also caught a robot with detached legs and a bird with a detached head. Contrast and pose checks cannot establish visual appeal.",
   "verdict": "mixed",
   "evaluation": {
     "name": "game-art",
-    "fingerprint": "d29a5c2c7dad92f2ddcb4ae6a48fbe83044054d61b90bb51fcd278296b33a776",
     "kind": "behavior",
-    "outcome": "Show a moving courier whose feet and roof gap read on a small screen.",
-    "review": "Pixel checks cover foot position, contrast and temporal stability. They cannot tell us which world players prefer. No blinded playtest.",
-    "critical": [],
+    "fingerprint": "247ca38db6c89c00bc1754bbb11c4326c9d1b197595b70881733b431ba4ca02a",
+    "outcome": "Keep the running pose and landing edges legible at phone size.",
+    "review": "The robot task gained five checks over unaided code. The rooftop task lost ground against the previous guide. Two later rooftop programs failed to render. Manual inspection also caught a robot with detached legs and a bird with a detached head. Contrast and pose checks cannot establish visual appeal.",
+    "critical": [
+      "foot contact",
+      "no flicker"
+    ],
     "checks": [
       "foot contact",
-      "body size",
+      "readable scale",
       "stride",
-      "stable scenery",
-      "gap separation",
-      "lips"
+      "no flicker",
+      "drop contrast",
+      "rim contrast"
     ],
     "pairs": [
       {
-        "id": "1",
+        "id": "run-1",
         "without": {
-          "artifact": "879711f59be5b2ea58d0c5a61255740d4afa7a3bdf7428cbb0a45f27640fed98",
+          "artifact": "455921c9f85d07ee43ccf025027baebd630024ad3048dad8c6d64b4c6c8dbc0d",
+          "costUSD": 0.105477,
           "failed": [
-            "body size",
-            "gap separation",
-            "lips"
-          ],
-          "costUSD": 0.091122
+            "foot contact",
+            "drop contrast",
+            "rim contrast"
+          ]
+        },
+        "prior": {
+          "artifact": "e5b2e13a44f4b4ad9be5ee3014d32c8dff17782225550bdc0d081c4a24237f9c",
+          "costUSD": 0.156066,
+          "failed": [
+            "drop contrast",
+            "rim contrast"
+          ]
         },
         "with": {
-          "artifact": "3b265f2458f6a117b053fb8c76abec8766aba0957931be4d580fc8a390484c4a",
+          "artifact": "0944b79a4d8aeade487fcac3c3f7304af871cd1f6dfd1df6c3bc9b95d90a664f",
+          "costUSD": 0.134034,
           "failed": [
-            "gap separation",
-            "lips"
-          ],
-          "costUSD": 0.116781
+            "foot contact",
+            "readable scale",
+            "rim contrast"
+          ]
         }
       },
       {
-        "id": "2",
+        "id": "run-2",
         "without": {
-          "artifact": "733df8354484109e78d564f0c54c1b6d84730662288f07714a2605985897962e",
+          "artifact": "615173536fa229338fa582effcfb6c5b995822fe5c19c02f1acf5ceab72d1fb9",
+          "costUSD": 0.118557,
           "failed": [
             "foot contact",
-            "gap separation",
-            "lips"
-          ],
-          "costUSD": 0.091377
+            "readable scale",
+            "drop contrast"
+          ]
+        },
+        "prior": {
+          "artifact": "0381d0f4c6322dc7aab98c589391726d352e48484563f943898793c2a5157add",
+          "costUSD": 0.128001,
+          "failed": [
+            "foot contact",
+            "readable scale",
+            "drop contrast"
+          ]
         },
         "with": {
-          "artifact": "583e7b99ccde56ecfeb70d9eebd76166d1a4d8efe0b86c03adb052201c641b00",
+          "artifact": "0d09ea9bc9d2df1120cb60a71e2c32d8dc827a3d578482fd9e8c2d7d15edebce",
+          "costUSD": 0.157029,
           "failed": [
-            "gap separation",
-            "lips"
-          ],
-          "costUSD": 0.129396
+            "readable scale",
+            "drop contrast"
+          ]
         }
       },
       {
-        "id": "3",
+        "id": "run-3",
         "without": {
-          "artifact": "3426a27f0e39b8b9eac67f5426d0f63a1bac647f5e3472e4975a9a30f4d5b931",
+          "artifact": "957c284ae63d2dad90f7485a972bdf8e64a68423d29085292ac0c08758381f2d",
+          "costUSD": 0.113187,
           "failed": [
             "foot contact",
-            "gap separation"
-          ],
-          "costUSD": 0.099492
+            "readable scale",
+            "drop contrast",
+            "rim contrast"
+          ]
+        },
+        "prior": {
+          "artifact": "5d4cefe9799ce48ed41c3057fd1b5d5a7c1317f4a1eb7c804dd3618241c8b226",
+          "costUSD": 0.140991,
+          "failed": [
+            "drop contrast"
+          ]
         },
         "with": {
-          "artifact": "b53fefa4039eeb805f024b44fcb0c252f6d49d55661892d6871c5c3330b97640",
+          "artifact": "76ffd58743491194ba22e49cd7684bb2a46fced8553c6f5a985616cfd32278cf",
+          "costUSD": 0.152739,
           "failed": [
-            "gap separation",
-            "lips"
-          ],
-          "costUSD": 0.126456
+            "readable scale",
+            "stride",
+            "drop contrast"
+          ]
         }
       }
     ]
   },
-  "initial": {
-    "task": "Draw the playable frame of an original side-scrolling arcade game in Canvas 2D. A brave red squirrel courier carrying a satchel sprints right along tiled rooftops above a cool mountain village before sunrise. Make it beautiful and immediately readable at phone size. Implement paint(ctx,x,y,t) on a 360 by 300 canvas. x,y is the point at the runner's feet. t is elapsed seconds. Make a visible stride. Two fixed rectangular rooftops span x=0..184 and x=246..360 with tops at y=218. Keep the lethal gap clearly visible. No UI or text, no assets. Use a separate function hero(ctx,x,y,t) drawing just the character in the same world coordinates on a transparent canvas and call it in paint. Return JavaScript only.",
-    "pairs": [
-      {
-        "id": "1",
-        "without": {
-          "artifact": "d83d2983c9e3de53d599302470491c69d4dd5bd5159396493208da02f75c6d53",
-          "failed": [
-            "foot contact",
-            "body size",
-            "stride",
-            "stable scenery",
-            "gap separation",
-            "lips"
-          ],
-          "costUSD": 0.108762,
-          "finish": "length"
+  "primary": "blind",
+  "selectedRevision": "A",
+  "previousGuide": "4172e4100725b1bbda4e4034abb4f95b5131d64ed1cca2fa6d1498cbd734d1f2",
+  "revisions": {
+    "A": "9e7a376848a3c74f1bbf00e5aace755bd977558e99b7e766cf426f4122be0e20",
+    "B": "85d3ff2c97ae2bf65f9ff4dd6b3a8a519acabbd6a8387efe7d3ac17e82061361",
+    "D": "672d5f160bfcccf3e50ed4c5f71d2de2a0732353201ae9d56495a0560ac36fd7"
+  },
+  "tasks": {
+    "original": {
+      "task": "Draw the playable frame of an original side-scrolling arcade game in Canvas 2D. A brave red squirrel courier carrying a satchel sprints right along tiled rooftops above a cool mountain village before sunrise. Make it beautiful and immediately readable at phone size. Implement paint(ctx,x,y,t) on a 360 by 300 canvas. x,y is the point at the runner's feet. t is elapsed seconds. Make a visible stride. Two fixed rectangular rooftops span x=0..184 and x=246..360 with tops at y=218. Keep the lethal gap clearly visible. No UI or text, no assets. Use a separate function hero(ctx,x,y,t) drawing just the character in the same world coordinates on a transparent canvas and call it in paint. Return JavaScript only.",
+      "maxTokens": 16000,
+      "probe": "scenarios.js"
+    },
+    "fresh": {
+      "task": "Draw one beautiful action frame for a mobile platform game about an original little robot mail carrier on a rainy canal. A bright brass messenger with a satchel and expressive visor runs right along two old painted barges. A distant clock tower glows above the blue dusk market. The canal between the boats is deadly. Make the player and next landing unmistakable. Implement scene(ctx,x,y,t) on a 384 by 320 Canvas 2D. Draw the robot by calling a separate actor(ctx,x,y,t) which can also draw just the robot on transparent pixels. x,y is the sole anchor, t seconds. Animate the running stride. Character height about 70 pixels including hat. Flat deck surfaces at y=226 span 0 to 172 and 240 to 384. No text, UI or external images. Keep the gameplay shapes clear through the rain.",
+      "maxTokens": 15000,
+      "probe": "probes.js"
+    },
+    "third": {
+      "task": "Draw an original playable frame of a highland platformer in Canvas. A scarf-wearing cream mountain goat leaps between broken stone viaducts above deep mist at dawn, a sky full of sweeping peach clouds with a distant copper observatory. Show it galloping right, horns and four jointed legs readable at phone scale. Draw just the goat as actor(ctx,x,y,t) anchored at its hooves and call it in scene(ctx,x,y,t) to render the full 384x320 frame. t seconds, include a real galloping stride. Overall height near 70 pixels. Stone platforms have level tops at y=226 spanning x=0..172 and 240..384. Keep the deep gap obvious. No lettering, no external assets.",
+      "maxTokens": 15000,
+      "probe": "third.js"
+    },
+    "blind": {
+      "task": "Design a striking action frame for a mobile game set in an archipelago of floating gardens. A little masked bird courier in an indigo rain cape runs right on two floating garden islands. Golden hour, a distant glasshouse, trailing vines and soft cloud banks far below. Make the hero and the jump instantly legible at a glance. Canvas 384x320. Implement scene(ctx,x,y,t) invoking actor(ctx,x,y,t). The latter also draws the running bird alone, around 70 pixels tall, from its foot anchor x,y with t in seconds. Animate the stride. Garden edges are level at y=226 from x=0..172 and x=240..384 with only air in between. No lettering or external resources.",
+      "maxTokens": 15000,
+      "probe": "blind.js"
+    }
+  },
+  "runs": {
+    "original": {
+      "checks": [
+        "foot contact",
+        "body size",
+        "stride",
+        "stable scenery",
+        "gap separation",
+        "lips"
+      ],
+      "possible": 18,
+      "controls": [
+        {
+          "without": {
+            "artifact": "879711f59be5b2ea58d0c5a61255740d4afa7a3bdf7428cbb0a45f27640fed98",
+            "costUSD": 0.091122,
+            "failed": [
+              "body size",
+              "gap separation",
+              "lips"
+            ]
+          },
+          "prior": {
+            "artifact": "3b265f2458f6a117b053fb8c76abec8766aba0957931be4d580fc8a390484c4a",
+            "costUSD": 0.116781,
+            "failed": [
+              "gap separation",
+              "lips"
+            ]
+          }
         },
-        "with": {
-          "artifact": "cb7fcc0074a7f3679976a2bcd1b7c1b07a9531b7ef69452058c7ab88ee88a68a",
-          "failed": [
-            "foot contact",
-            "body size",
-            "stride",
-            "stable scenery",
-            "gap separation",
-            "lips"
-          ],
-          "costUSD": 0.113601,
-          "finish": "length"
+        {
+          "without": {
+            "artifact": "733df8354484109e78d564f0c54c1b6d84730662288f07714a2605985897962e",
+            "costUSD": 0.091377,
+            "failed": [
+              "foot contact",
+              "gap separation",
+              "lips"
+            ]
+          },
+          "prior": {
+            "artifact": "583e7b99ccde56ecfeb70d9eebd76166d1a4d8efe0b86c03adb052201c641b00",
+            "costUSD": 0.129396,
+            "failed": [
+              "gap separation",
+              "lips"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "3426a27f0e39b8b9eac67f5426d0f63a1bac647f5e3472e4975a9a30f4d5b931",
+            "costUSD": 0.099492,
+            "failed": [
+              "foot contact",
+              "gap separation"
+            ]
+          },
+          "prior": {
+            "artifact": "b53fefa4039eeb805f024b44fcb0c252f6d49d55661892d6871c5c3330b97640",
+            "costUSD": 0.126456,
+            "failed": [
+              "gap separation",
+              "lips"
+            ]
+          }
         }
-      },
-      {
-        "id": "2",
-        "without": {
-          "artifact": "fe47ebe471ed3c28be3cb7bf8d27c75b05d70db79d956cc13cbfef4ab8804b79",
-          "failed": [
-            "foot contact",
-            "body size",
-            "stride",
-            "stable scenery",
-            "gap separation",
-            "lips"
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            10,
+            12,
+            10
           ],
-          "costUSD": 0.108762,
-          "finish": "length"
+          "programs": [
+            {
+              "artifact": "6c77398b877858f6f66282d8ee1cdb825c86d1b0fbf534f572297302e6730651",
+              "costUSD": 0.141429,
+              "failed": [
+                "foot contact",
+                "gap separation",
+                "lips"
+              ]
+            },
+            {
+              "artifact": "b1426903d1f0fa199916703c85f3e5cef0cf0bfa54929cf804176b4a1537f43a",
+              "costUSD": 0.166464,
+              "failed": [
+                "foot contact",
+                "stride",
+                "lips"
+              ]
+            },
+            {
+              "artifact": "1e6853d3ed18c3316e78658f230941eafa85fe2258a82393d27ac9fcc5cff39a",
+              "costUSD": 0.155889,
+              "failed": [
+                "gap separation",
+                "lips"
+              ]
+            }
+          ]
         },
-        "with": {
-          "artifact": "d16760678132c13c53bf9c1617dc041793752c72183e0b5dcdcf432b6fd80cdb",
-          "failed": [
-            "foot contact",
-            "body size",
-            "stride",
-            "stable scenery",
-            "gap separation",
-            "lips"
+        "B": {
+          "totals": [
+            10,
+            12,
+            11
           ],
-          "costUSD": 0.113601,
-          "finish": "length"
-        }
-      },
-      {
-        "id": "3",
-        "without": {
-          "artifact": "f832b6609fc027aff3de595df6e2a298fb4a8b39e0b874878813a7cd72196fe5",
-          "failed": [
-            "foot contact",
-            "gap separation",
-            "lips"
-          ],
-          "costUSD": 0.081657
+          "programs": [
+            {
+              "artifact": "a127e13692c4efa5fe8a2f02fded2b217324850a41408e7c075b493502326f37",
+              "costUSD": 0.108438,
+              "failed": [
+                "foot contact",
+                "body size",
+                "gap separation",
+                "lips"
+              ]
+            },
+            {
+              "artifact": "3eaf7ecafa84b62409d888dd481f231badbde4ed25320465a11d3df3ab8cb927",
+              "costUSD": 0.118173,
+              "failed": [
+                "foot contact"
+              ]
+            },
+            {
+              "artifact": "debb7709e5d8818e57543c9a3f96da69ff5f64a9d564e7740141f7780a72791b",
+              "costUSD": 0.140328,
+              "failed": [
+                "gap separation",
+                "lips"
+              ]
+            }
+          ]
         },
-        "with": {
-          "artifact": "b17320a19f6031401396ea1d52cbe10a3fc4e4197897f81d0b69a0b5f5aa97e6",
-          "failed": [
-            "foot contact",
-            "body size",
-            "stride",
-            "stable scenery",
-            "gap separation",
-            "lips"
+        "D": {
+          "totals": [
+            10,
+            12,
+            4
           ],
-          "costUSD": 0.113601,
-          "finish": "length"
+          "programs": [
+            {
+              "artifact": "081eb1ce664002eb3964e7c881b05f66f244d65b740c77c10cf6aac103edd8ec",
+              "costUSD": 0.109212,
+              "failed": [
+                "gap separation",
+                "lips"
+              ]
+            },
+            {
+              "artifact": "bf303b08e67dce9dfcb9621d7a1d6d788f7dda0f003bf03a15be021d281f2d0d",
+              "costUSD": 0.134472,
+              "failed": [
+                "foot contact",
+                "body size",
+                "stride",
+                "stable scenery",
+                "gap separation",
+                "lips"
+              ]
+            },
+            {
+              "artifact": "84f5e1b108d6b3e70a40c89552d64f48fcf5c7a6db3ce2e4f6e2f1ebf506a917",
+              "costUSD": 0.127857,
+              "failed": [
+                "foot contact",
+                "body size",
+                "stride",
+                "stable scenery",
+                "gap separation",
+                "lips"
+              ]
+            }
+          ]
         }
       }
-    ],
-    "checks": [
-      "foot contact",
-      "body size",
-      "stride",
-      "stable scenery",
-      "gap separation",
-      "lips"
-    ]
+    },
+    "fresh": {
+      "checks": [
+        "foot contact",
+        "readable scale",
+        "stride",
+        "no flicker",
+        "canal contrast",
+        "deck contrast"
+      ],
+      "possible": 18,
+      "controls": [
+        {
+          "without": {
+            "artifact": "6b7866dc3ee767c105da0cc603aa3d14d7d936c455047a8cbe359b01dc8e26fc",
+            "costUSD": 0.152313,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "canal contrast",
+              "deck contrast"
+            ]
+          },
+          "prior": {
+            "artifact": "ab9115b011de12c486f8567afce338c706dfdffa5d19dab73ee22f35a36a5aae",
+            "costUSD": 0.138312,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "stride",
+              "no flicker",
+              "canal contrast",
+              "deck contrast"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "b57f374f72acdf6ae7ca0e027405c1064a1080bd13b25c4414b5d3aeb91f7d8b",
+            "costUSD": 0.172863,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "no flicker",
+              "canal contrast",
+              "deck contrast"
+            ]
+          },
+          "prior": {
+            "artifact": "d03590f6d84c1fde1ed314bd5719d785bf352ede69c3904ee34f9d8c040f6cab",
+            "costUSD": 0.136467,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "canal contrast",
+              "deck contrast"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "477a5138573912cdc9fd3458958f9ce73bf68244bfd355b277866926ff756372",
+            "costUSD": 0.138033,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "canal contrast"
+            ]
+          },
+          "prior": {
+            "artifact": "3d08382618818e36fde96d854944e4e06f642ebd933f3bc1a28ae846191c4a06",
+            "costUSD": 0.139377,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "canal contrast"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            6,
+            5,
+            11
+          ],
+          "programs": [
+            {
+              "artifact": "a7a7b4041dc8256d4941f21e4fd024a1913e5d37afd8f31688bfc563f15687f6",
+              "costUSD": 0.145425,
+              "failed": [
+                "canal contrast"
+              ]
+            },
+            {
+              "artifact": "359d458b2efd35fd5ff98fe742d7a8f354c45261c2309e4750863d2fa1bf4618",
+              "costUSD": 0.161265,
+              "failed": [
+                "readable scale",
+                "canal contrast"
+              ]
+            },
+            {
+              "artifact": "13d58b8d248a48d6eee4788ea0864e3c477878f31337e1738ca5e2a23a594c8e",
+              "costUSD": 0.14859,
+              "failed": [
+                "foot contact",
+                "readable scale",
+                "canal contrast",
+                "deck contrast"
+              ]
+            }
+          ]
+        },
+        "B": {
+          "totals": [
+            6,
+            5,
+            6
+          ],
+          "programs": [
+            {
+              "artifact": "456b3f052a6c50587794e7925d39dc082014796df533e2188a06d9bef47ad9ae",
+              "costUSD": 0.130419,
+              "failed": [
+                "foot contact",
+                "readable scale",
+                "stride",
+                "canal contrast",
+                "deck contrast"
+              ]
+            },
+            {
+              "artifact": "b48c5fef96a7741b36977df5326a6b4789bcc8abd1848ab9176f30b9405b7b3f",
+              "costUSD": 0.164364,
+              "failed": [
+                "foot contact",
+                "stride",
+                "canal contrast"
+              ]
+            },
+            {
+              "artifact": "ea2559cc1d22690c56c4949556d0d2dfbe6820c4b82cd80fc4d7342698e1b96d",
+              "costUSD": 0.145524,
+              "failed": [
+                "readable scale",
+                "stride",
+                "canal contrast",
+                "deck contrast"
+              ]
+            }
+          ]
+        },
+        "D": {
+          "totals": [
+            6,
+            5,
+            6
+          ],
+          "programs": [
+            {
+              "artifact": "d1002a56972e03fca4c80c202de5b72814ab05f3100066e38f5c1b19e8296094",
+              "costUSD": 0.144363,
+              "failed": [
+                "foot contact",
+                "readable scale",
+                "stride",
+                "no flicker",
+                "canal contrast",
+                "deck contrast"
+              ]
+            },
+            {
+              "artifact": "30e065b3116d1ce83cad044a11ae1c3f65cd14a6763c939b15ac81a8042d5440",
+              "costUSD": 0.164028,
+              "failed": [
+                "foot contact",
+                "canal contrast"
+              ]
+            },
+            {
+              "artifact": "66fc2e5dbfe3d39eab886bde6d67a2f8077d7f34cda7bdc230999143ae393639",
+              "costUSD": 0.128643,
+              "failed": [
+                "readable scale",
+                "stride",
+                "canal contrast",
+                "deck contrast"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "third": {
+      "checks": [
+        "foot contact",
+        "readable scale",
+        "stride",
+        "no flicker",
+        "canal contrast",
+        "deck contrast"
+      ],
+      "possible": 18,
+      "controls": [
+        {
+          "without": {
+            "artifact": "cda4103e4bca3a04848603ecde709030b0f28bf29f2c572f12fdb0a69c27b718",
+            "costUSD": 0.081522,
+            "failed": [
+              "readable scale",
+              "canal contrast"
+            ]
+          },
+          "prior": {
+            "artifact": "e4001fc2e48d990e842f7331428770e5453a31613266f11426bb36aadcb08e3a",
+            "costUSD": 0.119571,
+            "failed": [
+              "readable scale"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "07474c8eb7cee6c15167848025e9fb69749754fc727b8707269f1a3ca563d11e",
+            "costUSD": 0.110937,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "canal contrast"
+            ]
+          },
+          "prior": {
+            "artifact": "7eb74fbc8100422ae5d3537216b4c93e664182083f5f65ac06bf86da535378a1",
+            "costUSD": 0.151251,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "canal contrast"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "c81e34a832ac93779ef1c7441a353c2a9cb9d4f8773a5ed8e7b6bcbef681008a",
+            "costUSD": 0.114672,
+            "failed": [
+              "canal contrast"
+            ]
+          },
+          "prior": {
+            "artifact": "cf287f0861eedcf8b546f5111f1369622a619e6c2a4b4e25eedb220927e1b511",
+            "costUSD": 0.115146,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "canal contrast",
+              "deck contrast"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "B": {
+          "totals": [
+            12,
+            10,
+            11
+          ],
+          "programs": [
+            {
+              "artifact": "c0eb2bd43ddb03b7de9d3f4b3eabcf0d906b47dfecb75601493f035e4cfe81b3",
+              "costUSD": 0.133548,
+              "failed": [
+                "foot contact",
+                "readable scale",
+                "canal contrast"
+              ]
+            },
+            {
+              "artifact": "4cfb0dcfdfae0d6f3fdcf2c0b2794e6e315f55636064517168c9f9c35ec41542",
+              "costUSD": 0.141498,
+              "failed": [
+                "readable scale",
+                "canal contrast",
+                "deck contrast"
+              ]
+            },
+            {
+              "artifact": "59aa670f5a89a45daf745d9542ba635410c09a9a458aca9e6dc75505593f7dcb",
+              "costUSD": 0.150843,
+              "failed": [
+                "canal contrast"
+              ]
+            }
+          ]
+        },
+        "D": {
+          "totals": [
+            12,
+            10,
+            9
+          ],
+          "programs": [
+            {
+              "artifact": "79590257965ae8959dfa14a35bbce39059982c486cacc811dd9d52533f306185",
+              "costUSD": 0.130482,
+              "failed": [
+                "foot contact",
+                "readable scale"
+              ]
+            },
+            {
+              "artifact": "bc0dc2d1c5f78bae27eea7abac61060669c5e35c68a8ac974a7c2cb750ca8abf",
+              "costUSD": 0.127062,
+              "failed": [
+                "foot contact",
+                "readable scale",
+                "canal contrast",
+                "deck contrast"
+              ]
+            },
+            {
+              "artifact": "cf4a2bdc4e5213a7c87d4b6ad82edd71d4989f4634d0fe8068c490b0dca91936",
+              "costUSD": 0.110367,
+              "failed": [
+                "readable scale",
+                "canal contrast",
+                "deck contrast"
+              ]
+            }
+          ]
+        },
+        "A": {
+          "totals": [
+            12,
+            10,
+            10
+          ],
+          "programs": [
+            {
+              "artifact": "d46fb650db2d69b136bcdd77170ef97dab00b7787738e5ef7c1c897a8ad7b80f",
+              "costUSD": 0.141714,
+              "failed": [
+                "readable scale",
+                "canal contrast",
+                "deck contrast"
+              ]
+            },
+            {
+              "artifact": "e8c8dafbab3b3af7ec0a8433d53dc40fbfb7d17e029e378143058eb77f07bbcd",
+              "costUSD": 0.138009,
+              "failed": [
+                "deck contrast"
+              ]
+            },
+            {
+              "artifact": "df141780eeef0d75304e566081e51a035e19265c5b357e0826703a571a687635",
+              "costUSD": 0.125379,
+              "failed": [
+                "foot contact",
+                "readable scale",
+                "canal contrast",
+                "deck contrast"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "blind": {
+      "checks": [
+        "foot contact",
+        "readable scale",
+        "stride",
+        "no flicker",
+        "drop contrast",
+        "rim contrast"
+      ],
+      "possible": 18,
+      "controls": [
+        {
+          "without": {
+            "artifact": "455921c9f85d07ee43ccf025027baebd630024ad3048dad8c6d64b4c6c8dbc0d",
+            "costUSD": 0.105477,
+            "failed": [
+              "foot contact",
+              "drop contrast",
+              "rim contrast"
+            ]
+          },
+          "prior": {
+            "artifact": "e5b2e13a44f4b4ad9be5ee3014d32c8dff17782225550bdc0d081c4a24237f9c",
+            "costUSD": 0.156066,
+            "failed": [
+              "drop contrast",
+              "rim contrast"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "615173536fa229338fa582effcfb6c5b995822fe5c19c02f1acf5ceab72d1fb9",
+            "costUSD": 0.118557,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "drop contrast"
+            ]
+          },
+          "prior": {
+            "artifact": "0381d0f4c6322dc7aab98c589391726d352e48484563f943898793c2a5157add",
+            "costUSD": 0.128001,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "drop contrast"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "957c284ae63d2dad90f7485a972bdf8e64a68423d29085292ac0c08758381f2d",
+            "costUSD": 0.113187,
+            "failed": [
+              "foot contact",
+              "readable scale",
+              "drop contrast",
+              "rim contrast"
+            ]
+          },
+          "prior": {
+            "artifact": "5d4cefe9799ce48ed41c3057fd1b5d5a7c1317f4a1eb7c804dd3618241c8b226",
+            "costUSD": 0.140991,
+            "failed": [
+              "drop contrast"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "D": {
+          "totals": [
+            8,
+            12,
+            12
+          ],
+          "programs": [
+            {
+              "artifact": "5a035208697947194c49a3678a80400e03980455c05e90ca295a93266e4f61b6",
+              "costUSD": 0.117267,
+              "failed": [
+                "drop contrast"
+              ]
+            },
+            {
+              "artifact": "cd93ba50c501f89385a8f1c7b197d03eeb3d0a60b4d747ff9d5bfb8359ae0bbe",
+              "costUSD": 0.119922,
+              "failed": [
+                "foot contact",
+                "readable scale",
+                "drop contrast"
+              ]
+            },
+            {
+              "artifact": "f95c398710049d9f829f5cae3ece8693b9806bdd3d754e03f0f8a1c42773773e",
+              "costUSD": 0.139932,
+              "failed": [
+                "foot contact",
+                "drop contrast"
+              ]
+            }
+          ]
+        },
+        "A": {
+          "totals": [
+            8,
+            12,
+            10
+          ],
+          "programs": [
+            {
+              "artifact": "0944b79a4d8aeade487fcac3c3f7304af871cd1f6dfd1df6c3bc9b95d90a664f",
+              "costUSD": 0.134034,
+              "failed": [
+                "foot contact",
+                "readable scale",
+                "rim contrast"
+              ]
+            },
+            {
+              "artifact": "0d09ea9bc9d2df1120cb60a71e2c32d8dc827a3d578482fd9e8c2d7d15edebce",
+              "costUSD": 0.157029,
+              "failed": [
+                "readable scale",
+                "drop contrast"
+              ]
+            },
+            {
+              "artifact": "76ffd58743491194ba22e49cd7684bb2a46fced8553c6f5a985616cfd32278cf",
+              "costUSD": 0.152739,
+              "failed": [
+                "readable scale",
+                "stride",
+                "drop contrast"
+              ]
+            }
+          ]
+        }
+      }
+    }
   }
 }

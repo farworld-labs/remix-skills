@@ -7,6 +7,14 @@ description: Design and implement distinctive in-game art for playable games. Us
 
 Work on the playable frame. Preserve the creator's subject, style, camera and mechanics. For an existing game, capture a representative frame and identify the player, the next decision and the visual distraction competing with it. Keep physics, hitboxes, input, scoring and gameplay randomness stable during a visual pass.
 
+## Start with a playable silhouette
+
+Draw a tiny two-value proof first. A player should see the pose, facing direction and next safe surface with every decorative layer hidden. Give the hero a consistent local coordinate system tied to its gameplay pivot. For a runner, put the planted sole at local zero, build upward and keep every limb inside the intended scale. Use a fixed-length shin and thigh with a bent knee, one foot pushing back as the other lifts forward. Offset the arms in opposition. Anchor accessories to the torso. Check the two extremes and the passing pose where both feet overlap. A tail or scarf can frame the character, but must leave the face and feet legible.
+
+For a side-view jump, draw the negative space of the drop before the roofs. Reserve its full width below the collision plane with a quiet, distinctly different value. Break the entire surface treatment at both edges, including shadows and decorative trim. Put the bright bevel on the true landing plane, with a visible fascia below it. Keep hanging signs, lights and crossing rails away from the gap. Sample several vertical strips down both walls in grayscale. If only the top outline separates, change the wall or void value.
+
+Reuse one drawing routine for each actor in the game and in pose inspection. Render it on transparent pixels to check bounds, then composite into the actual scene. Keep poses deterministic at the same time. Reuse seeded decorative positions. For a limited drawing budget, complete the figure, surface breaks and one asymmetrical, place-specific landmark before adding any atmospheric detail.
+
 ## Direct one memorable shot
 
 Choose a specific place, moment, light source and material language. Turn those choices into visible decisions. For example, a fishing village just after a storm might have chipped enamel boats, ropes sagging between leaning posts, wet slate roofs and broken ribbons of reflected window light. Carry one local motif into the character, scenery and controls. Respect an established art direction.

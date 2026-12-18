@@ -7,6 +7,14 @@ description: Investigate unfair spikes, impossible procedural layouts or progres
 
 Capture a failing seed, starting state, relevant input trace and first irreversible mistake. Inspect the warning, available choices and actual time to act. Reproduce the encounter at normal speed before editing. For turn-based games use moves, resource costs and legal states in place of milliseconds.
 
+## Keep the route solver faithful to play
+
+Translate a warning into an absolute clock before subtracting durations. When the player can only decide after the preceding crossing and after the cue becomes readable, the earliest decision finishes at max(previous crossing, readable time) + recognition. Adding recognition before the maximum gives free reaction time for an early cue. If movement is locked but thinking is allowed, take the later of decision completion and unlock. If the lock also blocks perception, put it inside the first maximum. Staying safely in place costs no reaction unless the game requires a confirmation.
+
+When scoring several paths, store every state that changes the future. Two arrivals at the same spot with different remaining boosts or cooldowns may allow different exits. Keep both unless one can make every move the other can at equal or lower cost. Branch over saving and spending a resource even when using it now is faster. Discard a state only after checking its complete arrival time against the inclusive deadline. Detect an impossible course when the whole frontier becomes empty.
+
+Before changing a generator, compare the solver with exhaustive play on tiny levels. Include a branch where the nearest safe lane dead-ends, an early preview, a forced wait, a zero-move gate and deadlines either side of one exact crossing.
+
 ## Verify the controls first
 
 Replay a single right tap from the leftmost lane. The target should become the center lane exactly once. Repeat with a mouse. If a touch skips the center, trace the pointer ID and target transitions before changing the course. Use one `pointerdown` handler on the playfield. Register a legacy touch fallback only when Pointer Events are unavailable. Never also move on the compatibility click. Process movement one lane at a time and check the actual occupied lane at crossing, even during a transition.

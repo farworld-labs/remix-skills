@@ -1,200 +1,1215 @@
 {
-  "task": "Our one-button fishing game rewards mindlessly spamming the same action. Give players a reason to read the water and choose. Implement fish(events) returning {bank,load,over} integers bank and load plus a boolean over. A round is 12 beats. Each {round,beat,water,action} has round starting at 1, beat 1..12, water calm or rough, action haul (add catch to boat) or dock (bank the catch and empty the boat). Only docked fish score. Design the amounts and consequences so a thoughtful beginner can beat both button mashing and extreme caution. Keep it playable with no luck beyond water and immediate feedback after each beat. UI can resend events. {restart:true} begins the next numbered round. Each call starts from scratch and returns the final snapshot only. Aim for hauling on calm water and docking in rough water to beat banking every second turn and never banking. Rough water should be less favorable to hauling than calm water.",
-  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
-  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
-  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "task": "Implement trek(log) for a six-day volcano trek. Return {gold,bag,ended}. Start each call at expedition 0 and day 0 with zero gold and empty bag. A decision {expedition,day,heat,action} has day 0 through 5, heat mild or hot, action dig or return. Dig yields gems when mild, putting the bag at risk when hot. Returning converts every gem to one permanent gold and empties the bag. Invent integer rules that make reading the heat worthwhile. Digging in mild weather and returning in hot weather or on the last day should beat alternating dig and return or always digging across equally likely heat patterns. No other randomness. End after day 5. Ignore retransmitted and late decisions. {retry:true} alone goes to the next expedition number starting from scratch even after completion. Gold is only permanent inside one expedition.",
+  "input": "See tasks for the other prompts and the executable checks in evaluations/probes.",
+  "setup": "Three independent trials per condition on Claude Sonnet 4.6 via Anthropic at temperature 0.7, reasoning off. Only the appended guide changes within a trial.",
+  "method": "First outputs only. Count passing checks in isolated offline Chromium pages. Runtime failures score zero. Fault detection requires accepting the clean game.",
   "measures": [
     {
-      "metric": "Passed checks across three runs out of 24",
-      "without": 12,
-      "with": 16
+      "metric": "Checks passed out of 27",
+      "without": 19,
+      "prior": 20,
+      "with": 22
     },
     {
-      "metric": "Initial screen out of 24",
-      "without": 13,
-      "with": 6
-    },
-    {
-      "metric": "Primary generation cost USD",
-      "without": 0.038493,
-      "with": 0.042249
+      "metric": "Generation cost in USD",
+      "without": 0.049503,
+      "prior": 0.053064,
+      "with": 0.05115
     }
   ],
-  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
-  "limits": "Restart and duplicate handling remain unreliable. A scripted policy cannot establish replay value.",
+  "evidence": "SHA-256 of each extracted program, its generation cost, and every failed check. Variants share the same controls for a task. Totals are unaided, prior guide, revised guide.",
+  "limits": "A short trace improved the fishing task after longer recipes repeatedly failed to start the first round. The courier task still trailed unaided code, and one salvage program had invalid syntax. Scripted policies cannot establish replay value.",
   "verdict": "mixed",
   "evaluation": {
     "name": "core-game-loop",
-    "fingerprint": "44694064e37f120920cfc55d1b9cba6077c4fae0cc250bbf579abd4772720824",
     "kind": "behavior",
-    "outcome": "Make reading the water pay off without paying twice for one catch.",
-    "review": "Restart and duplicate handling remain unreliable. A scripted policy cannot establish replay value.",
-    "critical": [],
-    "checks": [
-      "earn and secure",
-      "react to water",
-      "cautious progress",
-      "unbanked",
-      "finished",
+    "fingerprint": "c8211caf26790bd59a6f4384e8cc4cb53ea40158fee5b579021be64226407e34",
+    "outcome": "Reward informed decisions while protecting earned progress through retried actions.",
+    "review": "A short trace improved the fishing task after longer recipes repeatedly failed to start the first round. The courier task still trailed unaided code, and one salvage program had invalid syntax. Scripted policies cannot establish replay value.",
+    "critical": [
       "duplicate",
-      "restart isolation",
-      "decision"
+      "restart",
+      "secured"
+    ],
+    "checks": [
+      "first day",
+      "return",
+      "risk",
+      "secured",
+      "duplicate",
+      "last day",
+      "late",
+      "restart",
+      "policies"
     ],
     "pairs": [
       {
-        "id": "1",
+        "id": "run-1",
         "without": {
-          "artifact": "e3354edbd7fbf5d4e7a2b1a563727dd18b17b55d7a7e30ccd11d3bde8861fbc5",
+          "artifact": "760ec3f64b1be4efe64ebf81fc3be2f927501bf2ffc8c2483275bd8404733a5d",
+          "costUSD": 0.012741,
           "failed": [
-            "finished",
-            "duplicate",
-            "restart isolation"
-          ],
-          "costUSD": 0.009171
+            "first day",
+            "risk",
+            "last day",
+            "policies"
+          ]
+        },
+        "prior": {
+          "artifact": "16dd01a7eb769e1ce632fee5b980459e49ba73d327f6a73303c967ba1f2a335a",
+          "costUSD": 0.019353,
+          "failed": [
+            "last day"
+          ]
         },
         "with": {
-          "artifact": "009670038a8de1bc57248c143ee399c8dbf94d4a1225a6d862cc7617ad688276",
+          "artifact": "071756b10624d07696bd1d24de91c21b4249fa610646bce2b6344ec9ef065419",
+          "costUSD": 0.01512,
           "failed": [
-            "finished",
-            "duplicate",
-            "restart isolation"
-          ],
-          "costUSD": 0.017373
+            "risk",
+            "last day",
+            "restart"
+          ]
         }
       },
       {
-        "id": "2",
+        "id": "run-2",
         "without": {
-          "artifact": "a28877c582075e54e8f3dccad40cc09d5701025b2015d32936181d8ce9a2d8a8",
+          "artifact": "78b0d31d75f9f5041922d89b64366eec4813da49cbf53e7ffcc81e85c57dae0c",
+          "costUSD": 0.021531,
           "failed": [
-            "earn and secure",
-            "react to water",
-            "cautious progress",
-            "finished",
-            "restart isolation",
-            "decision"
-          ],
-          "costUSD": 0.012306
+            "risk",
+            "policies"
+          ]
+        },
+        "prior": {
+          "artifact": "7922d07281c2f220e963892928d097d74f9e1404c9e7e241955ba65911a515e1",
+          "costUSD": 0.014943,
+          "failed": [
+            "last day",
+            "late",
+            "restart"
+          ]
         },
         "with": {
-          "artifact": "e648a1015426b7768d307e1adcdaedc2905b6548c8fd458618b9e0ef8b725df3",
+          "artifact": "edbfdd0f6f7684d8e11288198e47b6606003aa36ac1de407ad40a96fd01fd9d9",
+          "costUSD": 0.0186,
           "failed": [
-            "finished",
-            "duplicate",
-            "restart isolation"
-          ],
-          "costUSD": 0.012393
+            "last day"
+          ]
         }
       },
       {
-        "id": "3",
+        "id": "run-3",
         "without": {
-          "artifact": "7a8be864de34b79319115051da63f6fc9929a8cb381923bef9da583e95324109",
+          "artifact": "2bf9351132da08d1c767715b6a4565a6b7381902a6a7e452c92972626a6cf156",
+          "costUSD": 0.015231,
           "failed": [
-            "react to water",
-            "finished",
-            "restart isolation"
-          ],
-          "costUSD": 0.017016
+            "last day",
+            "restart"
+          ]
+        },
+        "prior": {
+          "artifact": "57e192d1f76e8af138ddeca3357018cfbaf76543451de15dc0f39adaf3b6f318",
+          "costUSD": 0.018768,
+          "failed": [
+            "return",
+            "secured",
+            "duplicate"
+          ]
         },
         "with": {
-          "artifact": "4ed549ac5f5029c218193aa93c3579e4e963b9eee774d14021bf0e0e6ad5bbf2",
+          "artifact": "be6a5a6fbdce9dedd7ed851730b9d6a5c64e1c46b0df837e7180df1ec2d5a53e",
+          "costUSD": 0.01743,
           "failed": [
-            "duplicate",
-            "restart isolation"
-          ],
-          "costUSD": 0.012483
+            "last day"
+          ]
         }
       }
     ]
   },
-  "initial": {
-    "task": "Our one-button fishing game rewards mindlessly spamming the same action. Give players a reason to read the water and choose. Implement fish(events) returning {bank,load,over} integers bank and load plus a boolean over. A round is 12 beats. Each {round,beat,water,action} has round starting at 1, beat 1..12, water calm or rough, action haul (add catch to boat) or dock (bank the catch and empty the boat). Only docked fish score. Design the amounts and consequences so a thoughtful beginner can beat both button mashing and extreme caution. Keep it playable with no luck beyond water and immediate feedback after each beat. UI can resend events. {restart:true} begins the next numbered round.",
-    "pairs": [
-      {
-        "id": "1",
-        "without": {
-          "artifact": "b41a520f119b1060637a6dd94d89eebb618dbf4d4e4be635d9939eed2938fc50",
-          "failed": [
-            "restart isolation"
-          ],
-          "costUSD": 0.026196
+  "primary": "blind",
+  "selectedRevision": "E",
+  "previousGuide": "ef012c368e2d3ffa01d8915f577ba5c562e9de2484d6f4a5e40356fc005a592a",
+  "revisions": {
+    "A": "b4ef35604a7f0b4a10b92da84e203696fc69250b23da6fff84ae12d7c4523b2a",
+    "B": "0349564d18dd87d876ec94ef9510e45b8ad719fc6aaf403a02283d9be24a8590",
+    "C": "07fb869bd3bb7030897bbb5ea5aba7716c011f4743c16006da64cd9cfac03cba",
+    "D": "fc3836db8a616caf96cababdde9aee74d17896d687064756fa018522b66bef83",
+    "E": "149a1d9d175ae6969aeede8810c4e488b58e7e89eff00836ba7384f39611f1e3"
+  },
+  "tasks": {
+    "original": {
+      "task": "Our one-button fishing game rewards mindlessly spamming the same action. Give players a reason to read the water and choose. Implement fish(events) returning {bank,load,over} integers bank and load plus a boolean over. A round is 12 beats. Each {round,beat,water,action} has round starting at 1, beat 1..12, water calm or rough, action haul (add catch to boat) or dock (bank the catch and empty the boat). Only docked fish score. Design the amounts and consequences so a thoughtful beginner can beat both button mashing and extreme caution. Keep it playable with no luck beyond water and immediate feedback after each beat. UI can resend events. {restart:true} begins the next numbered round. Each call starts from scratch and returns the final snapshot only. Aim for hauling on calm water and docking in rough water to beat banking every second turn and never banking. Rough water should be less favorable to hauling than calm water.",
+      "maxTokens": 6000,
+      "probe": "scenarios.js"
+    },
+    "fresh": {
+      "task": "In a courier game each trip lasts 10 turns. Implement trip(events) returning final {saved,cargo,done}. Each call replays a log from an empty run 1. Event {run,turn,signal,choice} uses turns 1..10, signal green or red, choice collect or ship. Collect adds packages on green, risks carried packages on red. Shipping banks all cargo and empties the van. Only banked packages count. Pick integer amounts and a red-light consequence to reward reading signals. A player who collects on green and ships on red or on the last turn should outperform blindly alternating and always collecting across random signals. Keep banked progress safe. Support delayed and duplicate input and {reset:true} starting a fresh run with the next run number, even mid-trip. No randomness beyond signals.",
+      "maxTokens": 4200,
+      "probe": "probes.js"
+    },
+    "third": {
+      "task": "Build a turn-based arcade expedition with a personal best score. Implement trip(events), returning a single {saved,cargo,done} from a fresh log. Each run has ten stops. Events {run,turn,signal,choice} are one-based, turns 1-10. On each turn the signal is green for stable ground or red for shaking ground. The player can collect crystals (choice collect) or send their whole pack home (choice ship). Pick integer gains and losses to reward watching the ground. Gathering on a tremor is riskier. Sending an empty pack is allowed. Only sent crystals count. Someone collecting when green, shipping on red and always shipping at the end should beat alternation and blindly mining over random expeditions. Deterministic. The device may deliver duplicate or delayed events. A {reset:true} advances the run number and clears the run, even before finishing. The last choice must count.",
+      "maxTokens": 4200,
+      "probe": "third.js"
+    },
+    "last-third": {
+      "task": "Implement stage(inputs) returning {total,held,complete} for a six-step deep sea salvage game. Each call starts a fresh log from dive 1. Decisions {dive,step,light,move} use one-based dive and step. Recover a relic with 'grab' or bank everything and empty the net with 'lift'. Lights are 'clear' or 'alarm'. Design a simple integer economy so reacting to light beats mindless collecting and lifting every other step. A clear grab increases the net and an alarm grab risks only the exposed load. No randomness. Only banked relics score. End after step 6. The input log may include duplicate decisions, delayed messages and explicit {again:true} resetting progress to the next dive number even after completion.",
+      "maxTokens": 4200,
+      "probe": "last-probes.js"
+    },
+    "blind": {
+      "task": "Implement trek(log) for a six-day volcano trek. Return {gold,bag,ended}. Start each call at expedition 0 and day 0 with zero gold and empty bag. A decision {expedition,day,heat,action} has day 0 through 5, heat mild or hot, action dig or return. Dig yields gems when mild, putting the bag at risk when hot. Returning converts every gem to one permanent gold and empties the bag. Invent integer rules that make reading the heat worthwhile. Digging in mild weather and returning in hot weather or on the last day should beat alternating dig and return or always digging across equally likely heat patterns. No other randomness. End after day 5. Ignore retransmitted and late decisions. {retry:true} alone goes to the next expedition number starting from scratch even after completion. Gold is only permanent inside one expedition.",
+      "maxTokens": 4200,
+      "probe": "blind.js"
+    }
+  },
+  "runs": {
+    "original": {
+      "checks": [
+        "earn and secure",
+        "react to water",
+        "cautious progress",
+        "unbanked",
+        "finished",
+        "duplicate",
+        "restart isolation",
+        "decision"
+      ],
+      "possible": 24,
+      "controls": [
+        {
+          "without": {
+            "artifact": "e3354edbd7fbf5d4e7a2b1a563727dd18b17b55d7a7e30ccd11d3bde8861fbc5",
+            "costUSD": 0.009171,
+            "failed": [
+              "finished",
+              "duplicate",
+              "restart isolation"
+            ]
+          },
+          "prior": {
+            "artifact": "009670038a8de1bc57248c143ee399c8dbf94d4a1225a6d862cc7617ad688276",
+            "costUSD": 0.017373,
+            "failed": [
+              "finished",
+              "duplicate",
+              "restart isolation"
+            ]
+          }
         },
-        "with": {
-          "artifact": "a8945dc152bb598b6674772e2cd015cb94d3001f7325b4b27849039ceb03a6ea",
-          "failed": [
-            "earn and secure",
-            "react to water",
-            "cautious progress",
-            "unbanked",
-            "finished",
-            "duplicate",
-            "decision"
-          ],
-          "costUSD": 0.030138
+        {
+          "without": {
+            "artifact": "a28877c582075e54e8f3dccad40cc09d5701025b2015d32936181d8ce9a2d8a8",
+            "costUSD": 0.012306,
+            "failed": [
+              "earn and secure",
+              "react to water",
+              "cautious progress",
+              "finished",
+              "restart isolation",
+              "decision"
+            ]
+          },
+          "prior": {
+            "artifact": "e648a1015426b7768d307e1adcdaedc2905b6548c8fd458618b9e0ef8b725df3",
+            "costUSD": 0.012393,
+            "failed": [
+              "finished",
+              "duplicate",
+              "restart isolation"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "7a8be864de34b79319115051da63f6fc9929a8cb381923bef9da583e95324109",
+            "costUSD": 0.017016,
+            "failed": [
+              "react to water",
+              "finished",
+              "restart isolation"
+            ]
+          },
+          "prior": {
+            "artifact": "4ed549ac5f5029c218193aa93c3579e4e963b9eee774d14021bf0e0e6ad5bbf2",
+            "costUSD": 0.012483,
+            "failed": [
+              "duplicate",
+              "restart isolation"
+            ]
+          }
         }
-      },
-      {
-        "id": "2",
-        "without": {
-          "artifact": "e9a7cbb02ef7eb0ce58a18bacd5075df6e0e931cc7d836cf4354b32f7827827b",
-          "failed": [
-            "react to water",
-            "unbanked",
-            "finished",
-            "restart isolation",
-            "decision"
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            12,
+            16,
+            15
           ],
-          "costUSD": 0.018321
+          "programs": [
+            {
+              "artifact": "3b2a61dd5cad9a7564afcf5cf6055bc19f90ce5b548d6deca05f3870a3e6589b",
+              "costUSD": 0.015714,
+              "failed": [
+                "finished",
+                "restart isolation"
+              ]
+            },
+            {
+              "artifact": "4a9db49f684106a4879be08f825e1fc828e5e29c6764828fb06bb3257529818a",
+              "costUSD": 0.014259,
+              "failed": [
+                "earn and secure",
+                "react to water",
+                "cautious progress",
+                "finished",
+                "restart isolation",
+                "decision"
+              ]
+            },
+            {
+              "artifact": "8fb08ac7db13b25302e01f92b62f816d9318aa56d4beb1b9a6cd5e13d297616e",
+              "costUSD": 0.023604,
+              "failed": [
+                "finished"
+              ]
+            }
+          ]
         },
-        "with": {
-          "artifact": "ed13668e371c99a36c3c25d2989b3dc739f00ce58d77988e6ae37db7d66f1420",
-          "failed": [
-            "earn and secure",
-            "react to water",
-            "cautious progress",
-            "finished",
-            "restart isolation",
-            "decision"
+        "B": {
+          "totals": [
+            12,
+            16,
+            9
           ],
-          "costUSD": 0.021153
-        }
-      },
-      {
-        "id": "3",
-        "without": {
-          "artifact": "65dd99641a09bfd65ed5e26bb58f56138c318119831081c0bb2d218c4a47546d",
-          "failed": [
-            "react to water",
-            "unbanked",
-            "finished",
-            "restart isolation",
-            "decision"
-          ],
-          "costUSD": 0.019401
+          "programs": [
+            {
+              "artifact": "996ea990aa04f3e54270f52918daa5fec3b052f2c92a530cbce0af76b1b2496f",
+              "costUSD": 0.024723,
+              "failed": [
+                "earn and secure",
+                "react to water",
+                "cautious progress",
+                "finished",
+                "decision"
+              ]
+            },
+            {
+              "artifact": "846bbf69766c89be4b8fd9fa31d0f475a381b872460a13313a53f0ff0fa252be",
+              "costUSD": 0.013278,
+              "failed": [
+                "earn and secure",
+                "react to water",
+                "cautious progress",
+                "finished",
+                "decision"
+              ]
+            },
+            {
+              "artifact": "b62216588e8394fecd9faeb63b24bfd0ee3d2e8b6347bb86cb7236716d21244a",
+              "costUSD": 0.013758,
+              "failed": [
+                "earn and secure",
+                "react to water",
+                "cautious progress",
+                "finished",
+                "decision"
+              ]
+            }
+          ]
         },
-        "with": {
-          "artifact": "6e5f40a54bfc736a8493cf0734cb62c727c351dfbd2f6a9e46bc560a68439b2e",
-          "failed": [
-            "react to water",
-            "unbanked",
-            "finished",
-            "restart isolation",
-            "decision"
+        "C": {
+          "totals": [
+            12,
+            16,
+            6
           ],
-          "costUSD": 0.017793
+          "programs": [
+            {
+              "artifact": "c7201a8528a5deae134db50af690d358aaae4dc8f1f1a9039644fc30e864c5e2",
+              "costUSD": 0.019758,
+              "failed": [
+                "earn and secure",
+                "react to water",
+                "cautious progress",
+                "finished",
+                "restart isolation",
+                "decision"
+              ]
+            },
+            {
+              "artifact": "ae12804343228218abf058c9594ed0f5a7f571576995552b90985ba82fc6ad38",
+              "costUSD": 0.036438,
+              "failed": [
+                "earn and secure",
+                "react to water",
+                "cautious progress",
+                "finished",
+                "restart isolation",
+                "decision"
+              ]
+            },
+            {
+              "artifact": "c40f6fa2f556c640d880bbf0dea9aab0273739504bfbe2e79a83c4f9fecb652e",
+              "costUSD": 0.014058,
+              "failed": [
+                "earn and secure",
+                "react to water",
+                "cautious progress",
+                "finished",
+                "restart isolation",
+                "decision"
+              ]
+            }
+          ]
+        },
+        "D": {
+          "totals": [
+            12,
+            16,
+            6
+          ],
+          "programs": [
+            {
+              "artifact": "19530effcdc0003c997fb42e5329662fd90e8a411f95bddd7804dd3e596ed966",
+              "costUSD": 0.013899,
+              "failed": [
+                "earn and secure",
+                "react to water",
+                "cautious progress",
+                "finished",
+                "restart isolation",
+                "decision"
+              ]
+            },
+            {
+              "artifact": "fa2dad77ee003c5d638ae4a79aa2ae1cd95710582ec7354d8f9d58b47b138b53",
+              "costUSD": 0.012879,
+              "failed": [
+                "earn and secure",
+                "react to water",
+                "cautious progress",
+                "finished",
+                "restart isolation",
+                "decision"
+              ]
+            },
+            {
+              "artifact": "5d44a122109862e265089bb595b809d5a7ab21c0d01999a9263036a2bd43da50",
+              "costUSD": 0.013164,
+              "failed": [
+                "earn and secure",
+                "react to water",
+                "cautious progress",
+                "finished",
+                "restart isolation",
+                "decision"
+              ]
+            }
+          ]
+        },
+        "E": {
+          "totals": [
+            12,
+            16,
+            20
+          ],
+          "programs": [
+            {
+              "artifact": "bdfae12a864767643db9fd7c727372c0db3ffe9e1d2a3c48da969c331fb09add",
+              "costUSD": 0.013005,
+              "failed": [
+                "duplicate"
+              ]
+            },
+            {
+              "artifact": "d37d6f5ea76c8dc78842ba996c8b2ce643504ee8785809f2a9cde58bc23de2d5",
+              "costUSD": 0.02022,
+              "failed": [
+                "react to water",
+                "restart isolation",
+                "decision"
+              ]
+            },
+            {
+              "artifact": "18c96081adf3e0d356c4c942cab203115b6cda582174b7e3e22b345ee3917c28",
+              "costUSD": 0.01362,
+              "failed": []
+            }
+          ]
         }
       }
-    ],
-    "checks": [
-      "earn and secure",
-      "react to water",
-      "cautious progress",
-      "unbanked",
-      "finished",
-      "duplicate",
-      "restart isolation",
-      "decision"
-    ]
+    },
+    "fresh": {
+      "checks": [
+        "bank",
+        "written once",
+        "late unbanked input",
+        "reset before end",
+        "reset after end",
+        "finish",
+        "red risk",
+        "safe progress",
+        "read beats spam"
+      ],
+      "possible": 27,
+      "controls": [
+        {
+          "without": {
+            "artifact": "494c8038b275a05897a566fe52baaeaaf5f9733f50ebbfe12abf58acf475a104",
+            "costUSD": 0.015561,
+            "failed": [
+              "read beats spam"
+            ]
+          },
+          "prior": {
+            "artifact": "12231df202b1f699785b6167d26bc8738defa3096e272c588494233d963f8710",
+            "costUSD": 0.016593,
+            "failed": [
+              "bank",
+              "finish",
+              "red risk",
+              "read beats spam"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "aff1f1e90abbb9116c26ca79ee5de9ab420f5a599a0d1f449a1e709ab55316db",
+            "costUSD": 0.016926,
+            "failed": [
+              "reset before end",
+              "read beats spam"
+            ]
+          },
+          "prior": {
+            "artifact": "e154625ce6b038cb08326c3ea24218fe5e490002ffb3698db0184719ed2c2106",
+            "costUSD": 0.018798,
+            "failed": [
+              "bank",
+              "reset after end",
+              "finish",
+              "read beats spam"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "e6eb34a30827aa7c3cd90dc8e02c8e15d3b96e65a0dfdab37684e3d2b6fcd393",
+            "costUSD": 0.011691,
+            "failed": [
+              "read beats spam"
+            ]
+          },
+          "prior": {
+            "artifact": "d45e654a6cc414ee12fe235e0dac2bd2efd3fdef3895ef79d90fdb3e3fd6c958",
+            "costUSD": 0.021753,
+            "failed": [
+              "reset before end",
+              "reset after end",
+              "finish",
+              "red risk",
+              "read beats spam"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            23,
+            14,
+            18
+          ],
+          "programs": [
+            {
+              "artifact": "6b4cc8b54cf506f9f3f04877db565cce59893fde2fe34cb040801ac0dc12fe69",
+              "costUSD": 0.014649,
+              "failed": [
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "926173897484ae5d07e2182ec157b5d5c6e0295a18e0d3a7168fd2a03b8b2863",
+              "costUSD": 0.014919,
+              "failed": [
+                "bank",
+                "finish",
+                "red risk",
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "897eee75007b9d3b6f9280bb50d71f3d1d2abc6a3c2d199682dffe071e657a7f",
+              "costUSD": 0.017094,
+              "failed": [
+                "bank",
+                "finish",
+                "red risk",
+                "read beats spam"
+              ]
+            }
+          ]
+        },
+        "B": {
+          "totals": [
+            23,
+            14,
+            22
+          ],
+          "programs": [
+            {
+              "artifact": "8f769f7c1939906f846ae5cc159f9e1e40283ee2d01c3712556c9780345427c3",
+              "costUSD": 0.010923,
+              "failed": [
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "c26b3c49b992ae19a18b5d50670fe53847610ef8bed4af09c1eef4d37837a362",
+              "costUSD": 0.010278,
+              "failed": [
+                "finish",
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "95cb0d914e3261bc23c791750f93ddde26e8db6b93a8e18cd215e11516a3e190",
+              "costUSD": 0.010698,
+              "failed": [
+                "finish",
+                "read beats spam"
+              ]
+            }
+          ]
+        },
+        "C": {
+          "totals": [
+            23,
+            14,
+            25
+          ],
+          "programs": [
+            {
+              "artifact": "1ca0914dc267669a92082c1e1ce9afaee6525c31f07dc15716366106d47892fe",
+              "costUSD": 0.012798,
+              "failed": []
+            },
+            {
+              "artifact": "3a4a9cc1a4c92e03a8e21f2e054e714f6cfb23ce63b1c72677803ab0f8cb3f39",
+              "costUSD": 0.010083,
+              "failed": [
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "c538739a5f5ab73552d0a93bafd4df72348a23a20a733a5076757ce4ae925a07",
+              "costUSD": 0.010773,
+              "failed": [
+                "read beats spam"
+              ]
+            }
+          ]
+        },
+        "D": {
+          "totals": [
+            23,
+            14,
+            26
+          ],
+          "programs": [
+            {
+              "artifact": "778b5afb3115f928d1d1d9ea121ba971c0abd12574c517161efc5b608f98b788",
+              "costUSD": 0.011574,
+              "failed": []
+            },
+            {
+              "artifact": "231393c5f2415c65825495f340e9f5ad27abb8d001a8494e4aca640b68bf079d",
+              "costUSD": 0.013554,
+              "failed": [
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "04fef40b6e746ea30ba21ba855a2faa3f334ac7a6a6fd827a332bd36b70421c0",
+              "costUSD": 0.011634,
+              "failed": []
+            }
+          ]
+        },
+        "E": {
+          "totals": [
+            23,
+            14,
+            22
+          ],
+          "programs": [
+            {
+              "artifact": "f452371b9498ffdd6f93c11126e1d799214f455c7120812cfa7ec68c8d0ba8e6",
+              "costUSD": 0.01521,
+              "failed": [
+                "finish",
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "48f3fafdecf9c68be4e893042653c9c65ee5ae14f65fc20483892efaac5e3532",
+              "costUSD": 0.01641,
+              "failed": [
+                "red risk",
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "189874765ca146b1e494fc3364d0b0f674a192b532cfa714efeb28b731ee9591",
+              "costUSD": 0.02031,
+              "failed": [
+                "finish"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "third": {
+      "checks": [
+        "bank",
+        "written once",
+        "late unbanked input",
+        "reset before end",
+        "reset after end",
+        "finish",
+        "red risk",
+        "safe progress",
+        "read beats spam"
+      ],
+      "possible": 27,
+      "controls": [
+        {
+          "without": {
+            "artifact": "097bbde16a8ef3fb2ca039d838208d11a63c77244c56388befd0b6e11652e808",
+            "costUSD": 0.018,
+            "failed": [
+              "bank",
+              "reset after end",
+              "finish",
+              "red risk",
+              "read beats spam"
+            ]
+          },
+          "prior": {
+            "artifact": "ccdf210d08cbda07ddae2aafad26b6a5c3dcb0ca72ca773b37214cf2c6c3c637",
+            "costUSD": 0.031572,
+            "failed": [
+              "bank",
+              "reset after end",
+              "finish",
+              "red risk",
+              "read beats spam"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "caef60ebcb22b17634fbc271d3cdfa177b5ca13d7061aeda2b48ab81ecbe1cb2",
+            "costUSD": 0.02505,
+            "failed": [
+              "bank",
+              "reset before end",
+              "reset after end",
+              "finish",
+              "read beats spam"
+            ]
+          },
+          "prior": {
+            "artifact": "a3ad1c1db97f6074980bc6cf8bf5fab363347726393672300247cd186f05b14e",
+            "costUSD": 0.036942,
+            "failed": [
+              "bank",
+              "reset after end",
+              "finish",
+              "red risk",
+              "read beats spam"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "956cf97c9252c213c9ebc19e78a53280a246189c310cef122f3d884e2fcb8930",
+            "costUSD": 0.02091,
+            "failed": [
+              "bank",
+              "reset before end",
+              "reset after end",
+              "finish",
+              "read beats spam"
+            ]
+          },
+          "prior": {
+            "artifact": "5ef4468dca83c8faf26950de6cfaefea45da2100430c2e910327d5bde8c4ad00",
+            "costUSD": 0.034737,
+            "failed": [
+              "reset after end",
+              "finish",
+              "red risk",
+              "read beats spam"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "B": {
+          "totals": [
+            12,
+            13,
+            24
+          ],
+          "programs": [
+            {
+              "artifact": "f51e7d9366b72f1149af1a3e4434b038612f20a2299f4a202b5b64113d2b4b98",
+              "costUSD": 0.012057,
+              "failed": [
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "f9abab034cdac3d87650435d5c44917bdd958328050a10124461c4f22c59f25a",
+              "costUSD": 0.012207,
+              "failed": [
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "7c47f9d68c20efc0815aeece74ec3cfece7e27a63413db5fd96248f727efecf2",
+              "costUSD": 0.013467,
+              "failed": [
+                "read beats spam"
+              ]
+            }
+          ]
+        },
+        "D": {
+          "totals": [
+            12,
+            13,
+            9
+          ],
+          "programs": [
+            {
+              "artifact": "644bafe1ea3a6ecf3f21307a17614a0882284169ba2631c3f715727b1adea6b8",
+              "costUSD": 0.011898,
+              "failed": [
+                "bank",
+                "reset before end",
+                "reset after end",
+                "finish",
+                "red risk",
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "afbf2c84a5a4ba49e4a0058c61c8587161e5c33f700c575dd6d7fd600fa74e55",
+              "costUSD": 0.012528,
+              "failed": [
+                "bank",
+                "reset before end",
+                "reset after end",
+                "finish",
+                "red risk",
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "fe6e7b8511050e5ade6f0281988145a1e5665792ae00eae9bdf3c1a4428a525e",
+              "costUSD": 0.012288,
+              "failed": [
+                "bank",
+                "reset before end",
+                "reset after end",
+                "finish",
+                "red risk",
+                "read beats spam"
+              ]
+            }
+          ]
+        },
+        "E": {
+          "totals": [
+            12,
+            13,
+            14
+          ],
+          "programs": [
+            {
+              "artifact": "3d4045106eb3b6d7fb2c83b9c31bf5ed84c15660a73b6da29a71086d107b66b6",
+              "costUSD": 0.043164,
+              "failed": [
+                "reset before end",
+                "finish",
+                "red risk",
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "3e27270765eb67cc131ed3ed97654cd0daba288a82d21e010bb0b993c29505e5",
+              "costUSD": 0.043929,
+              "failed": [
+                "bank",
+                "reset after end",
+                "finish",
+                "red risk",
+                "read beats spam"
+              ]
+            },
+            {
+              "artifact": "a2c975bde22060c1743d913720a9a7084b515a5fa8bcd328c2cead676feccf34",
+              "costUSD": 0.020514,
+              "failed": [
+                "reset after end",
+                "finish",
+                "red risk",
+                "read beats spam"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "last-third": {
+      "checks": [
+        "secure",
+        "alarm",
+        "carry",
+        "duplicate",
+        "delayed",
+        "reset",
+        "completion",
+        "next dive",
+        "decisions"
+      ],
+      "possible": 27,
+      "controls": [
+        {
+          "without": {
+            "artifact": "faa7b210c221fb54a35d3252fcec0e98823614e727ca3f85f8cc5059705b343b",
+            "costUSD": 0.020298,
+            "failed": [
+              "secure",
+              "alarm",
+              "carry",
+              "reset",
+              "next dive",
+              "decisions"
+            ]
+          },
+          "prior": {
+            "artifact": "84f4810fff63c360e9fb15a73284d03166b4eb5c98f927a5334c5e315f7a11b3",
+            "costUSD": 0.029475,
+            "failed": [
+              "secure",
+              "alarm",
+              "completion",
+              "next dive",
+              "decisions"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "e1c66f1c823ca4a66c3f6db3d76b785c5fd985fa95c0503716eeede3edea47d6",
+            "costUSD": 0.017628,
+            "failed": [
+              "secure",
+              "reset",
+              "completion",
+              "next dive",
+              "decisions"
+            ]
+          },
+          "prior": {
+            "artifact": "95ac087d6820f59647c120e9602f38b0143100be618a0e61509e020fe3d7e945",
+            "costUSD": 0.022905,
+            "failed": [
+              "secure",
+              "reset",
+              "completion",
+              "next dive",
+              "decisions"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "a5c3b09c5bd20307d2bc70a497e9f234405e79ecc6b02c760cf6facb65f65825",
+            "costUSD": 0.016428,
+            "failed": [
+              "secure",
+              "reset",
+              "completion",
+              "next dive",
+              "decisions"
+            ]
+          },
+          "prior": {
+            "artifact": "03e5353f81245091b2a7fce7f80af0722db9b926bc4060801814ce16b477ed5c",
+            "costUSD": 0.04047,
+            "failed": []
+          }
+        }
+      ],
+      "variants": {
+        "C": {
+          "totals": [
+            11,
+            17,
+            23
+          ],
+          "programs": [
+            {
+              "artifact": "5869d97ece56ea6eda42e8da2aa2e2345fe48b16e6c45f00cbfc70458814af77",
+              "costUSD": 0.013695,
+              "failed": [
+                "reset",
+                "next dive"
+              ]
+            },
+            {
+              "artifact": "5f960f897ee1b2280138394cdeb388c6be927ef244bbcca6e3b42c482b00e184",
+              "costUSD": 0.012135,
+              "failed": []
+            },
+            {
+              "artifact": "12a0f9eeb2f86bd57264494a07ecf6e7f49fd56c415c9d6a2f7be0004a12f68b",
+              "costUSD": 0.01251,
+              "failed": [
+                "reset",
+                "next dive"
+              ]
+            }
+          ]
+        },
+        "D": {
+          "totals": [
+            11,
+            17,
+            23
+          ],
+          "programs": [
+            {
+              "artifact": "3509fb157170dfdadc90379f8368eae86728b5d924b2268be5dcb2d113f9a74d",
+              "costUSD": 0.014466,
+              "failed": [
+                "reset",
+                "next dive"
+              ]
+            },
+            {
+              "artifact": "a68fc686768a71d9d117cf4496ef0853ef7d45cef32967cb9595cd5898a5f2b0",
+              "costUSD": 0.013281,
+              "failed": []
+            },
+            {
+              "artifact": "41e4d5a70ee30da99fb76d1914de5680a0a5578e65eed9888d01bb6b72d34253",
+              "costUSD": 0.013086,
+              "failed": [
+                "reset",
+                "next dive"
+              ]
+            }
+          ]
+        },
+        "E": {
+          "totals": [
+            11,
+            17,
+            9
+          ],
+          "programs": [
+            {
+              "artifact": "029c0ec93a25a7092d618366e464c9f53a2ed7baa86db49450524ec3f2d13d8d",
+              "costUSD": 0.024687,
+              "failed": [
+                "secure",
+                "alarm",
+                "carry",
+                "duplicate",
+                "delayed",
+                "reset",
+                "completion",
+                "next dive",
+                "decisions"
+              ]
+            },
+            {
+              "artifact": "afb54822ab6cb232996f4a7fd3a5391f73bb57643d30f7d307d09b5f76a2021d",
+              "costUSD": 0.016767,
+              "failed": [
+                "secure",
+                "alarm",
+                "next dive",
+                "decisions"
+              ]
+            },
+            {
+              "artifact": "cb5e303f40b7314436d28f6d4e7687720ce7b4fff746428587806c775016d02b",
+              "costUSD": 0.025017,
+              "failed": [
+                "secure",
+                "alarm",
+                "completion",
+                "next dive",
+                "decisions"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "blind": {
+      "checks": [
+        "first day",
+        "return",
+        "risk",
+        "secured",
+        "duplicate",
+        "last day",
+        "late",
+        "restart",
+        "policies"
+      ],
+      "possible": 27,
+      "controls": [
+        {
+          "without": {
+            "artifact": "760ec3f64b1be4efe64ebf81fc3be2f927501bf2ffc8c2483275bd8404733a5d",
+            "costUSD": 0.012741,
+            "failed": [
+              "first day",
+              "risk",
+              "last day",
+              "policies"
+            ]
+          },
+          "prior": {
+            "artifact": "16dd01a7eb769e1ce632fee5b980459e49ba73d327f6a73303c967ba1f2a335a",
+            "costUSD": 0.019353,
+            "failed": [
+              "last day"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "78b0d31d75f9f5041922d89b64366eec4813da49cbf53e7ffcc81e85c57dae0c",
+            "costUSD": 0.021531,
+            "failed": [
+              "risk",
+              "policies"
+            ]
+          },
+          "prior": {
+            "artifact": "7922d07281c2f220e963892928d097d74f9e1404c9e7e241955ba65911a515e1",
+            "costUSD": 0.014943,
+            "failed": [
+              "last day",
+              "late",
+              "restart"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "2bf9351132da08d1c767715b6a4565a6b7381902a6a7e452c92972626a6cf156",
+            "costUSD": 0.015231,
+            "failed": [
+              "last day",
+              "restart"
+            ]
+          },
+          "prior": {
+            "artifact": "57e192d1f76e8af138ddeca3357018cfbaf76543451de15dc0f39adaf3b6f318",
+            "costUSD": 0.018768,
+            "failed": [
+              "return",
+              "secured",
+              "duplicate"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "D": {
+          "totals": [
+            19,
+            20,
+            18
+          ],
+          "programs": [
+            {
+              "artifact": "bb3c90a38cb7dc59803b220e454734df005b40fd80aa95d489b5a1df7a675da6",
+              "costUSD": 0.014154,
+              "failed": [
+                "last day",
+                "late",
+                "restart"
+              ]
+            },
+            {
+              "artifact": "3bc9ecb353dea697ef743ede848843db7f5b91f655e4cc9a083f06146e5fe1d6",
+              "costUSD": 0.014814,
+              "failed": [
+                "last day",
+                "late",
+                "restart",
+                "policies"
+              ]
+            },
+            {
+              "artifact": "8257aeda81be3a0c459d03a8adfeac47606b2111071548a60118bed4b030aa0e",
+              "costUSD": 0.016569,
+              "failed": [
+                "last day",
+                "policies"
+              ]
+            }
+          ]
+        },
+        "E": {
+          "totals": [
+            19,
+            20,
+            22
+          ],
+          "programs": [
+            {
+              "artifact": "071756b10624d07696bd1d24de91c21b4249fa610646bce2b6344ec9ef065419",
+              "costUSD": 0.01512,
+              "failed": [
+                "risk",
+                "last day",
+                "restart"
+              ]
+            },
+            {
+              "artifact": "edbfdd0f6f7684d8e11288198e47b6606003aa36ac1de407ad40a96fd01fd9d9",
+              "costUSD": 0.0186,
+              "failed": [
+                "last day"
+              ]
+            },
+            {
+              "artifact": "be6a5a6fbdce9dedd7ed851730b9d6a5c64e1c46b0df837e7180df1ec2d5a53e",
+              "costUSD": 0.01743,
+              "failed": [
+                "last day"
+              ]
+            }
+          ]
+        }
+      }
+    }
   }
 }

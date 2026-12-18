@@ -1,80 +1,284 @@
 {
-  "task": "Players report intermittent hitches even with high average FPS. Implement profile(events,hz) for the diagnostics overlay. Input is a sequence of requestAnimationFrame timestamps in milliseconds with strings 'hidden' and 'visible' for visibility transitions. Return {n,median,p95,worst,hitches} for visible frame gaps, all zero for no data. Use nearest rank for p95, ordinary median, count gaps strictly longer than 1.5 target frames. Also implement contacts(balls) for the hot collision pass to replace all-pairs in a sparse world. Return all touching or overlapping circle index pairs [i,j] with i<j once each. Each ball is {x,y,r} and radii vary from 1 to 36. Keep narrow-phase work local even for 2000 widely spaced balls.",
-  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
-  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
-  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "task": "Our particle game's hot path tests every spark against every other one and misses hits at high speed. Implement hits(balls,overlaps) returning the list of contacting [i,j] index pairs in ascending numeric lexicographic order with i<j once each. Each ball {x,y,u,v,r} travels linearly from x,y to u,v this tick, radius r. Tangency counts. Implement the continuous exact overlap check as a separate function touch(a,b). The host passes it to hits through the overlaps parameter to instrument the number of expensive calls. Use that parameter once per candidate, never call it on the whole sparse scene. Coordinates can be negative, radii 1..24, travel typically under 80 pixels, sometimes much larger. No dependencies.",
+  "input": "See tasks for the other prompts and the executable checks in evaluations/probes.",
+  "setup": "Three independent trials per condition on Claude Sonnet 4.6 via Anthropic at temperature 0.7, reasoning off. Only the appended guide changes within a trial.",
+  "method": "First outputs only. Count passing checks in isolated offline Chromium pages. Runtime failures score zero. Fault detection requires accepting the clean game.",
   "measures": [
     {
-      "metric": "Passed checks across three runs out of 24",
-      "without": 24,
-      "with": 24
+      "metric": "Checks passed out of 36",
+      "without": 36,
+      "prior": 36,
+      "with": 36
     },
     {
-      "metric": "Primary generation cost USD",
-      "without": 0.06576,
-      "with": 0.062283
+      "metric": "Generation cost in USD",
+      "without": 0.059178,
+      "prior": 0.092376,
+      "with": 0.076245
     }
   ],
-  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
-  "limits": "Both sides passed every check. Property reads are a work proxy. No measured speedup on a device.",
+  "evidence": "SHA-256 of each extracted program, its generation cost, and every failed check. Variants share the same controls for a task. Totals are unaided, prior guide, revised guide.",
+  "limits": "All three conditions passed both workloads. Counting collision checks gives no evidence of smoother frames on a device.",
   "verdict": "unchanged",
   "evaluation": {
     "name": "game-performance",
-    "fingerprint": "6411b7aeaf64168356b58cc558b2552a7162417a280fb1810220728b8115d0a1",
     "kind": "behavior",
-    "outcome": "Count visible hitches and keep contacts correct in a sparse game.",
-    "review": "Both sides passed every check. Property reads are a work proxy. No measured speedup on a device.",
-    "critical": [],
+    "fingerprint": "0fc7f784f08de013753fc1c86e0a45996180d83df50ef530926de72eb4f2d4ae",
+    "outcome": "Preserve fast and grazing contacts while limiting expensive overlap checks.",
+    "review": "All three conditions passed both workloads. Counting collision checks gives no evidence of smoother frames on a device.",
+    "critical": [
+      "fast pass",
+      "multi cell",
+      "ordered outputs",
+      "mixed radii"
+    ],
     "checks": [
-      "resume",
-      "threshold",
-      "high refresh",
-      "empty",
-      "rare spike",
-      "mixed sizes",
-      "touching",
-      "sparse work"
+      "stationary overlap",
+      "tangent",
+      "near miss",
+      "parallel",
+      "fast pass",
+      "different times",
+      "end of frame",
+      "multi cell",
+      "ordered outputs",
+      "sparse work",
+      "mixed radii",
+      "empty"
     ],
     "pairs": [
       {
-        "id": "1",
+        "id": "run-1",
         "without": {
-          "artifact": "3f8c77f3d3a479c54ff8600f0d53b4c2e9f36591f927bf2ba214e814b839af2d",
-          "failed": [],
-          "costUSD": 0.01998
+          "artifact": "2e6f44a874aa137ceca073eeadb482c11d2457ce3c3a287b9d40054569e1f7b6",
+          "costUSD": 0.019851,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "e50ad445cae9746527b2794393825b65460690f940deba03fb4b2e5f169247d9",
+          "costUSD": 0.037212,
+          "failed": []
         },
         "with": {
-          "artifact": "27068b9208d740ece8a6bf8862ab7305aa37b4348428fc3f9710c7c94e47edd4",
-          "failed": [],
-          "costUSD": 0.020391
+          "artifact": "7b21ea56b1230b25f4d49f0e35ccc90d111397da6da066b4c6e3f392adb6c12a",
+          "costUSD": 0.026175,
+          "failed": []
         }
       },
       {
-        "id": "2",
+        "id": "run-2",
         "without": {
-          "artifact": "b67c0a844cb6e76cc6f9d255990c1ef5a4cc61065433a6e128d777243eb48b92",
-          "failed": [],
-          "costUSD": 0.020115
+          "artifact": "33315c537377dce385b61821ae2579f53d4c01dfb938bc9601aa0ec6f0ff1a77",
+          "costUSD": 0.020466,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "e84971a0246384f2667adbcc1c4a5be7095e6f0444db778ac0232ea092e1992b",
+          "costUSD": 0.022272,
+          "failed": []
         },
         "with": {
-          "artifact": "25fd834c94eb2fd9b3def4be07191ffba75a80581dd4e23dd22d0346f195c999",
-          "failed": [],
-          "costUSD": 0.018006
+          "artifact": "85725c7dff5b800233cb43fd45e009416798441b58da3ab7d60c37ce85a2edd3",
+          "costUSD": 0.02358,
+          "failed": []
         }
       },
       {
-        "id": "3",
+        "id": "run-3",
         "without": {
-          "artifact": "fab1d64118b1812a7436929e4d2c56c06d17b8ae31497791ef10d6cb05783b8e",
-          "failed": [],
-          "costUSD": 0.025665
+          "artifact": "c1f8923470370c49f9329b71073a92b0d7b0bbeaae04e42ced71a6afc5c5cbff",
+          "costUSD": 0.018861,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "64a616262ed3423bad095c3c3080252ab0e8d30e6506ff0d1c325413023d2568",
+          "costUSD": 0.032892,
+          "failed": []
         },
         "with": {
-          "artifact": "d7a43b7f7c0feac8bcc1b744aa2e65dd953481fc1b61601526170648cbaee015",
-          "failed": [],
-          "costUSD": 0.023886
+          "artifact": "1087f266f3feb95e0e8dbd650310e78306463c1f9bf1f0dcaddc9e0e473992e9",
+          "costUSD": 0.02649,
+          "failed": []
         }
       }
     ]
+  },
+  "primary": "fresh",
+  "selectedRevision": "A",
+  "previousGuide": "7842ca65324a248cdb0031dee9ed63adfc2e550daaf631eef49ad6688417bee2",
+  "revisions": {
+    "A": "f48165ad2978e3f222393868b03ada835f2566b3a5ab61ea7c4f8780c8bd9074"
+  },
+  "tasks": {
+    "original": {
+      "task": "Players report intermittent hitches even with high average FPS. Implement profile(events,hz) for the diagnostics overlay. Input is a sequence of requestAnimationFrame timestamps in milliseconds with strings 'hidden' and 'visible' for visibility transitions. Return {n,median,p95,worst,hitches} for visible frame gaps, all zero for no data. Use nearest rank for p95, ordinary median, count gaps strictly longer than 1.5 target frames. Also implement contacts(balls) for the hot collision pass to replace all-pairs in a sparse world. Return all touching or overlapping circle index pairs [i,j] with i<j once each. Each ball is {x,y,r} and radii vary from 1 to 36. Keep narrow-phase work local even for 2000 widely spaced balls.",
+      "maxTokens": 3200,
+      "probe": "scenarios.js"
+    },
+    "fresh": {
+      "task": "Our particle game's hot path tests every spark against every other one and misses hits at high speed. Implement hits(balls,overlaps) returning the list of contacting [i,j] index pairs in ascending numeric lexicographic order with i<j once each. Each ball {x,y,u,v,r} travels linearly from x,y to u,v this tick, radius r. Tangency counts. Implement the continuous exact overlap check as a separate function touch(a,b). The host passes it to hits through the overlaps parameter to instrument the number of expensive calls. Use that parameter once per candidate, never call it on the whole sparse scene. Coordinates can be negative, radii 1..24, travel typically under 80 pixels, sometimes much larger. No dependencies.",
+      "maxTokens": 4200,
+      "probe": "probes.js"
+    }
+  },
+  "runs": {
+    "original": {
+      "checks": [
+        "resume",
+        "threshold",
+        "high refresh",
+        "empty",
+        "rare spike",
+        "mixed sizes",
+        "touching",
+        "sparse work"
+      ],
+      "possible": 24,
+      "controls": [
+        {
+          "without": {
+            "artifact": "3f8c77f3d3a479c54ff8600f0d53b4c2e9f36591f927bf2ba214e814b839af2d",
+            "costUSD": 0.01998,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "27068b9208d740ece8a6bf8862ab7305aa37b4348428fc3f9710c7c94e47edd4",
+            "costUSD": 0.020391,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "b67c0a844cb6e76cc6f9d255990c1ef5a4cc61065433a6e128d777243eb48b92",
+            "costUSD": 0.020115,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "25fd834c94eb2fd9b3def4be07191ffba75a80581dd4e23dd22d0346f195c999",
+            "costUSD": 0.018006,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "fab1d64118b1812a7436929e4d2c56c06d17b8ae31497791ef10d6cb05783b8e",
+            "costUSD": 0.025665,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "d7a43b7f7c0feac8bcc1b744aa2e65dd953481fc1b61601526170648cbaee015",
+            "costUSD": 0.023886,
+            "failed": []
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            24,
+            24,
+            24
+          ],
+          "programs": [
+            {
+              "artifact": "97061b019ec0607ac6e8c11d4b1fa27188a1ed7f3a563420109f9bed9418379d",
+              "costUSD": 0.024204,
+              "failed": []
+            },
+            {
+              "artifact": "ea8792166fb2204d98879d89e357e2b60e1b867613590f08101cf1ff4148f11d",
+              "costUSD": 0.022569,
+              "failed": []
+            },
+            {
+              "artifact": "cd43ea2f65f39d3761da1cf8e311421a6430e8f14e693896342b3f5c950a0e97",
+              "costUSD": 0.023394,
+              "failed": []
+            }
+          ]
+        }
+      }
+    },
+    "fresh": {
+      "checks": [
+        "stationary overlap",
+        "tangent",
+        "near miss",
+        "parallel",
+        "fast pass",
+        "different times",
+        "end of frame",
+        "multi cell",
+        "ordered outputs",
+        "sparse work",
+        "mixed radii",
+        "empty"
+      ],
+      "possible": 36,
+      "controls": [
+        {
+          "without": {
+            "artifact": "2e6f44a874aa137ceca073eeadb482c11d2457ce3c3a287b9d40054569e1f7b6",
+            "costUSD": 0.019851,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "e50ad445cae9746527b2794393825b65460690f940deba03fb4b2e5f169247d9",
+            "costUSD": 0.037212,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "33315c537377dce385b61821ae2579f53d4c01dfb938bc9601aa0ec6f0ff1a77",
+            "costUSD": 0.020466,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "e84971a0246384f2667adbcc1c4a5be7095e6f0444db778ac0232ea092e1992b",
+            "costUSD": 0.022272,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "c1f8923470370c49f9329b71073a92b0d7b0bbeaae04e42ced71a6afc5c5cbff",
+            "costUSD": 0.018861,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "64a616262ed3423bad095c3c3080252ab0e8d30e6506ff0d1c325413023d2568",
+            "costUSD": 0.032892,
+            "failed": []
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            36,
+            36,
+            36
+          ],
+          "programs": [
+            {
+              "artifact": "7b21ea56b1230b25f4d49f0e35ccc90d111397da6da066b4c6e3f392adb6c12a",
+              "costUSD": 0.026175,
+              "failed": []
+            },
+            {
+              "artifact": "85725c7dff5b800233cb43fd45e009416798441b58da3ab7d60c37ce85a2edd3",
+              "costUSD": 0.02358,
+              "failed": []
+            },
+            {
+              "artifact": "1087f266f3feb95e0e8dbd650310e78306463c1f9bf1f0dcaddc9e0e473992e9",
+              "costUSD": 0.02649,
+              "failed": []
+            }
+          ]
+        }
+      }
+    }
   }
 }

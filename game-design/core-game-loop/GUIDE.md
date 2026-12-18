@@ -23,6 +23,21 @@ Compare three policies on the same layouts.
 
 If rushing wins in every situation, vary the gate cost or depot placement one at a time. If careful play always wins, improve the shortcut's time advantage. For a relaxation game, use tradeoffs such as route length and collection variety instead of introducing loss.
 
+## Trace a short round on paper
+
+Use the game's own field names and starting IDs. The first round is already playable when the game opens. Verify it accepts the very first legal move with no setup or restart. Try this sequence on a fresh game and again after restarting.
+
+| Input | What should be observable |
+| --- | --- |
+| A safe pickup | Carried value increases immediately |
+| The same input delivered twice | Only one pickup |
+| Bank the load | All carried value becomes safe and the load is empty |
+| Risk a second load and lose it | The first deposit stays safe |
+| Make the final move | Its consequence appears before the end screen |
+| Replay, then deliver a delayed input from the finished game | A fresh game, ready for the first move, with no stray rewards |
+
+For a first prototype try one fixed gain on safe ground and a loss of exposed cargo on risky ground. Keep the delivery rule simple. Compare the three policies over whole rounds including the last decision. Change a single payoff if reading the scene has no advantage. Preserve any rules the creator already specified.
+
 ## Check the whole cycle
 
 - Replay a success, an intentional mistake and a recovery. Name the exact moment each outcome becomes legible. The next choice should be possible without reading debug output.

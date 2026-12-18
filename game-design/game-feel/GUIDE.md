@@ -9,6 +9,14 @@ Reproduce the complaint with a short input sequence. Pick a reference moment suc
 
 Log the input edge, first simulation change, first visible response and end of recovery in the same time units. If the input never reaches the simulation, fix routing first. If frames stall, measure the stall before adjusting movement.
 
+## Resolve one tick in time order
+
+Separate a fresh button edge from a held button. Remember the previous state per actor. Expire old intent using elapsed simulation time before accepting fresh input. When a jump consumes the press, also consume the ground permission. Don't rearm it from a stale grounded flag or treat a deliberate takeoff as walking off the edge. On resume, synchronize held input before accepting another edge.
+
+For moving one-way platforms, work in relative coordinates. Let d0 and d1 be feet Y minus surface Y at each end of the tick, with down positive. A crossing requires d0 ≤ 0, d1 ≥ 0 and d1 > d0. At fraction d0 / (d0 − d1), interpolate the character and both ends of the landing surface. Check the actual foot span there. Choose the earliest valid crossing over all surfaces, independent of list order. Resolve the remaining portion of the tick using the game's carry rules. For a character already riding a platform, account for support motion exactly once. Test a rising lift, a falling lift that outruns the feet and a narrow platform swept sideways underneath the player.
+
+If a buffered press is still valid at contact, launch on that same update and clear its timers. Ensure a later falling update cannot consume it again. Keep the host's existing time units, integration order and edge inclusion rules.
+
 ## Choose the smallest change that fits
 
 - **Late jumps.** Record when a grounded character walks off a ledge. Permit a short grace interval. Clear it on a deliberate jump so a second press cannot trigger an extra jump.

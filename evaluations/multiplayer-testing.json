@@ -1,178 +1,1367 @@
 {
-  "task": "Players sometimes disagree about a shared crystal. Write a regression suite as test(make) returning true if correct, false if broken. make() creates an independent room on the same map with A and B connected. Methods r.take(seat,id) queues a claim with unique input id for the only crystal, r.tick() resolves queued claims in arrival order (first wins), r.drop(seat) disconnects, r.join(seat) reconnects, r.view(seat) returns that connected player's {winner,solid,points} with winner null then 'A' or 'B', solid true until collection, points that viewer's own award count. The server retains sent inputs and seats. Same id may be retried. Views update on tick and join. Use only this public interface and no introspection.",
-  "input": "Original offline scenario. See evaluations/README.md for protocol and probes.",
-  "setup": "Three independent pairs, Claude Sonnet 4.6 via Anthropic, temperature 0.7. Same request within each pair except for the skill instructions.",
-  "method": "Count passing behavior checks on unedited code in isolated offline Chromium pages. A missing or invalid program fails every check.",
+  "task": "Implement the regression test function inspect(createGame) for a cooperative puzzle about rescuing a seal. Return true if the game works and false for regressions. createGame() returns a new independent level with seats 'red' and 'blue' connected. Methods on the level are rescue(seat,id) to enqueue a rescue, step() to resolve in order, suspend(seat) to disconnect and restore(seat) to reconnect, and info(seat) on connected seats to see {rescuer,free,gems}. Initially rescuer is null, free is false, and gems is 0. Only the first player to rescue gets 2 gems once. Everyone sees who succeeded and the freed seal after step, including on rejoin. Gems are personal. Pending rescues stay queued through disconnect. Retrying uses the same ID. Exercise only documented legal operations. No introspection.",
+  "input": "See tasks for the other prompts and the executable checks in evaluations/probes.",
+  "setup": "Three independent trials per condition on Claude Sonnet 4.6 via Anthropic at temperature 0.7, reasoning off. Only the appended guide changes within a trial.",
+  "method": "First outputs only. Count passing checks in isolated offline Chromium pages. Runtime failures score zero. Fault detection requires accepting the clean game.",
   "measures": [
     {
-      "metric": "Passed checks across three runs out of 24",
-      "without": 0,
-      "with": 8
+      "metric": "Checks passed out of 27",
+      "without": 18,
+      "prior": 15,
+      "with": 19
     },
     {
-      "metric": "Primary generation cost USD",
-      "without": 0.207963,
-      "with": 0.1629
+      "metric": "Generation cost in USD",
+      "without": 0.064038,
+      "prior": 0.085455,
+      "with": 0.078219
     }
   ],
-  "evidence": "Per-run SHA-256 of extracted programs, failed checks and costs below. Checks absent from a failure list passed on completed programs.",
-  "limits": "Scored against an in-memory room. A false alarm on the reference game voids all fault detections. No hosted network test.",
+  "evidence": "SHA-256 of each extracted program, its generation cost, and every failed check. Variants share the same controls for a task. Totals are unaided, prior guide, revised guide.",
+  "limits": "The suite checks both arrival orders, resolves a pending action during a disconnect and checks both scores before a retry. Two lighthouse suites and one rescue suite threw errors instead of returning the requested boolean. These runs received no credit for detecting the faults. These are in-memory matches. Network timing remains untested.",
   "verdict": "mixed",
   "evaluation": {
     "name": "multiplayer-testing",
-    "fingerprint": "2fe237dcba9c6ef783c6bfc68e96f43ee8e6cfb3347186c5f7018d62d7263bf1",
     "kind": "behavior",
-    "outcome": "Catch disagreement between players without failing a healthy room.",
-    "review": "Scored against an in-memory room. A false alarm on the reference game voids all fault detections. No hosted network test.",
+    "fingerprint": "472a514492119c8257e84db4faefb9229accb0610ba0e273223f77bcabfb528a",
+    "outcome": "Detect competing awards, stale reconnects and state shared across rooms without rejecting working games.",
+    "review": "The suite checks both arrival orders, resolves a pending action during a disconnect and checks both scores before a retry. Two lighthouse suites and one rescue suite threw errors instead of returning the requested boolean. These runs received no credit for detecting the faults. These are in-memory matches. Network timing remains untested.",
     "critical": [
-      "clean build"
+      "clean",
+      "double reward",
+      "split reward"
     ],
     "checks": [
-      "clean build",
-      "host priority",
-      "host only",
-      "stale collision",
-      "double award",
-      "lost on drop",
-      "stale rejoin",
-      "room leak"
+      "clean",
+      "reverse order",
+      "drop pending",
+      "double reward",
+      "split reward",
+      "room leak",
+      "stale",
+      "trapped",
+      "wrong count"
     ],
     "pairs": [
       {
-        "id": "1",
+        "id": "run-1",
         "without": {
-          "artifact": "0524da35c14b804433d7313806cb2a1ddf70d4f3078e7d3b49f153eb4b78f58d",
+          "artifact": "348fd288cbf6342b161566f4c3492332e0cde09dc86a1603b2cd6a9992da58d5",
+          "costUSD": 0.021606,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "4e9fe6a217529f93a441c5459d9223a5a4d1ce27a5c5f2f32e7d9a615d1e8be7",
+          "costUSD": 0.030795,
           "failed": [
-            "clean build",
-            "host priority",
-            "host only",
-            "stale collision",
-            "double award",
-            "lost on drop",
-            "stale rejoin",
-            "room leak"
-          ],
-          "costUSD": 0.075036
+            "clean",
+            "reverse order",
+            "drop pending",
+            "double reward",
+            "split reward",
+            "room leak",
+            "stale",
+            "trapped",
+            "wrong count"
+          ]
         },
         "with": {
-          "artifact": "5e92a6cdbc3c15f8a32346758170380c50ae6bea4b3c5540bbc799044220ca52",
-          "failed": [
-            "clean build",
-            "host priority",
-            "host only",
-            "stale collision",
-            "double award",
-            "lost on drop",
-            "stale rejoin",
-            "room leak"
-          ],
-          "costUSD": 0.04968
+          "artifact": "4f8e51172c9f7a7f94fc3b59169f9ef383211617f78a1ad92d6bb1e2277aef73",
+          "costUSD": 0.025278,
+          "failed": []
         }
       },
       {
-        "id": "2",
+        "id": "run-2",
         "without": {
-          "artifact": "f3212d8e4b53544d2c0f5094dd223aa8059935eae296b8f62fb2323b2c954686",
+          "artifact": "8f1691b21a6f08c327241ea25bdf155c6c0835c0f31de71036e7b109832d730d",
+          "costUSD": 0.022041,
+          "failed": []
+        },
+        "prior": {
+          "artifact": "8f9f11843a521a7c60de70acdbc621ead31b08aae684f1d132b55785909c9ce7",
+          "costUSD": 0.025095,
           "failed": [
-            "clean build",
-            "host priority",
-            "host only",
-            "stale collision",
-            "double award",
-            "lost on drop",
-            "stale rejoin",
             "room leak"
-          ],
-          "costUSD": 0.065646
+          ]
         },
         "with": {
-          "artifact": "e9262bc99a73e954cded774668e4b8ee3f26df5b8b1602738ecbdcd9c9688d62",
-          "failed": [],
-          "costUSD": 0.05751
+          "artifact": "aa2454c4dd08b1d4f1eb9dd00e56111639c23f53e6381c05014a847a132fd84a",
+          "costUSD": 0.025923,
+          "failed": []
         }
       },
       {
-        "id": "3",
+        "id": "run-3",
         "without": {
-          "artifact": "86a684a006f17bf49f8ccfd8425d7b5a96e654615db92b75cdd833fc3dfb31ba",
+          "artifact": "46edab28ba19d7a377a96ca22efa0638685418e418816e7979cd7453a8f2ff28",
+          "costUSD": 0.020391,
           "failed": [
-            "clean build",
-            "host priority",
-            "host only",
-            "stale collision",
-            "double award",
-            "lost on drop",
-            "stale rejoin",
+            "clean",
+            "reverse order",
+            "drop pending",
+            "double reward",
+            "split reward",
+            "room leak",
+            "stale",
+            "trapped",
+            "wrong count"
+          ]
+        },
+        "prior": {
+          "artifact": "f2c3a44b6bbc43e52f6f8989311f994b759f286d57e4128468af9ec02b6b9698",
+          "costUSD": 0.029565,
+          "failed": [
+            "drop pending",
             "room leak"
-          ],
-          "costUSD": 0.067281
+          ]
         },
         "with": {
-          "artifact": "a02b60f93569bbfb8f1562aaa185a5c760e9cef3d4598a22fb2c778647fbc722",
+          "artifact": "2b06079a8505e7b95b626cd10197fc7fe7d889a72c991a1bcfb4e3e8ae7e47a9",
+          "costUSD": 0.027018,
           "failed": [
-            "clean build",
-            "host priority",
-            "host only",
-            "stale collision",
-            "double award",
-            "lost on drop",
-            "stale rejoin",
-            "room leak"
-          ],
-          "costUSD": 0.05571
+            "reverse order",
+            "drop pending",
+            "double reward",
+            "split reward",
+            "room leak",
+            "stale",
+            "trapped",
+            "wrong count"
+          ]
         }
       }
     ]
   },
-  "initial": {
-    "task": "Players sometimes disagree about a shared crystal. Write a regression suite as test(make) returning true if correct, false if broken. make() creates an independent room on the same map with A and B connected. Methods r.take(seat,id) queues a claim with unique input id for the only crystal, r.tick() resolves queued claims in arrival order (first wins), r.drop(seat) disconnects, r.join(seat) reconnects, r.view(seat) returns that connected player's {winner,solid,points} with winner null then 'A' or 'B', solid true until collection, points that viewer's own award count. The server retains sent inputs and seats. Same id may be retried. Views update on tick and join. Use only this public interface and no introspection.",
-    "pairs": [
-      {
-        "id": "1",
-        "without": {
-          "artifact": "16768f8196b74e3d389760fbf04fb721f31ed6b255f99fe1b3d0c00d73a0a507",
-          "failed": [],
-          "costUSD": 0.048741,
-          "finish": "length"
+  "primary": "extra",
+  "selectedRevision": "F",
+  "previousGuide": "da716f81bec1076836bbe77841a062c000556b2727a3fd5e37193678597e18ca",
+  "revisions": {
+    "A": "f6f02775cc3a755d66fb733791547a991c757fda50e1733e6a7d74c59f7ecae3",
+    "B": "b2a85db96cbe10935765dc632c5f0af8b86fa771347d981bfc02849426fdb3e0",
+    "C": "4269f7b23a92abee54929e9c27554503abff85526dd09652f0f1c704b7ab30af",
+    "D": "245bebe7efac19258668d5aa0a33714829c3baf7896c11130a0e2a39d55df4ed",
+    "F": "4fe65389fb98bb3401160de51c5285a74e4562568576861c23de2b26e24fc811"
+  },
+  "tasks": {
+    "original": {
+      "task": "Players sometimes disagree about a shared crystal. Write a regression suite as test(make) returning true if correct, false if broken. make() creates an independent room on the same map with A and B connected. Methods r.take(seat,id) queues a claim with unique input id for the only crystal, r.tick() resolves queued claims in arrival order (first wins), r.drop(seat) disconnects, r.join(seat) reconnects, r.view(seat) returns that connected player's {winner,solid,points} with winner null then 'A' or 'B', solid true until collection, points that viewer's own award count. The server retains sent inputs and seats. Same id may be retried. Views update on tick and join. Use only this public interface and no introspection.",
+      "maxTokens": 8000,
+      "probe": "scenarios.js"
+    },
+    "fresh": {
+      "task": "Write a small regression suite test(make) returning true on correct builds and false on broken ones. Each make() opens an independent vault with connected players L and R. r.tryKey(player,nonce) queues a message. r.advance() processes messages in order. The first opens the vault permanently and earns exactly one coin. Retrying a message uses the same nonce. r.leave(player) temporarily disconnects and r.back(player) reconnects. Already queued actions are retained. r.see(player) for a connected player returns {opener,blocked,coins} where opener starts null then is the winning player, blocked is true only when closed, coins is that player's personal total starting at zero. Updates are visible after advance and on return. Use this public API only. Test real two-player failure modes.",
+      "maxTokens": 6500,
+      "probe": "probes.js"
+    },
+    "third": {
+      "task": "Build a regression suite test(make) for two friends racing to capture a flag. Return true for working and false for broken, using only public calls. Each make() creates an isolated arena with connected players 'north' and 'south'. g.tag(seat,actionId) queues a flag tag, g.flush() applies tags in submission order, g.off(seat) disconnects, g.on(seat) rejoins, g.hud(seat) for a connected seat gives {carrier,visible,points}. Carrier starts null then permanently the first valid tagger. That player gets 5 points once. The flag is visible until captured. Points are the viewer's personal score starting at zero. A player may retry with the same actionId. Queued inputs survive disconnects, updates appear on flush or immediately on rejoin. Cover conflicts, duplicate actions, reconnects and more than one arena.",
+      "maxTokens": 6500,
+      "probe": "third.js"
+    },
+    "last-third": {
+      "task": "Write test(make) for a two-player lighthouse race, true for correct and false for broken. Each make() opens an independent new race with players 1 and 2. g.light(player,id) queues an action. g.resolve() processes actions in order, the first valid arrival permanently lights the beacon and earns 3 stars once. g.cut(player) disconnects and g.resume(player) reconnects, preserving pending actions. Retrying an action uses the same id. g.view(player) for a connected player returns {leader,lit,stars}, starting at null, false and zero. After resolution or reconnect, leader is the winner if any, lit says whether the beacon was activated, stars is the viewer's personal count. Detect faults using only legal actions in the provided game without introspection.",
+      "maxTokens": 6500,
+      "probe": "last-probes.js"
+    },
+    "blind": {
+      "task": "Implement audit(open) returning true on a working game and false for a broken one. Each open() gives a separate two-seat relay with players 'fox' and 'owl' connected. Call take(seat,token) on the relay to queue a baton pickup. tick() applies pending pickups in submission order. The first player to take the baton permanently holds it and earns 4 points once. A retry uses the same token. drop(seat) disconnects and join(seat) reconnects. Queued actions survive disconnection. status(seat) on a connected player returns {holder,carrying,points}. Before play these are null, false and zero. After each tick or rejoin, holder is the winning seat or null, carrying is true only for the holder, and points are the viewing player's personal total. Test these rules with legal actions and public calls only.",
+      "maxTokens": 6500,
+      "probe": "blind.js"
+    },
+    "extra": {
+      "task": "Implement the regression test function inspect(createGame) for a cooperative puzzle about rescuing a seal. Return true if the game works and false for regressions. createGame() returns a new independent level with seats 'red' and 'blue' connected. Methods on the level are rescue(seat,id) to enqueue a rescue, step() to resolve in order, suspend(seat) to disconnect and restore(seat) to reconnect, and info(seat) on connected seats to see {rescuer,free,gems}. Initially rescuer is null, free is false, and gems is 0. Only the first player to rescue gets 2 gems once. Everyone sees who succeeded and the freed seal after step, including on rejoin. Gems are personal. Pending rescues stay queued through disconnect. Retrying uses the same ID. Exercise only documented legal operations. No introspection.",
+      "maxTokens": 6500,
+      "probe": "extra.js"
+    }
+  },
+  "runs": {
+    "original": {
+      "checks": [
+        "clean build",
+        "host priority",
+        "host only",
+        "stale collision",
+        "double award",
+        "lost on drop",
+        "stale rejoin",
+        "room leak"
+      ],
+      "possible": 24,
+      "controls": [
+        {
+          "without": {
+            "artifact": "0524da35c14b804433d7313806cb2a1ddf70d4f3078e7d3b49f153eb4b78f58d",
+            "costUSD": 0.075036,
+            "failed": [
+              "clean build",
+              "host priority",
+              "host only",
+              "stale collision",
+              "double award",
+              "lost on drop",
+              "stale rejoin",
+              "room leak"
+            ]
+          },
+          "prior": {
+            "artifact": "5e92a6cdbc3c15f8a32346758170380c50ae6bea4b3c5540bbc799044220ca52",
+            "costUSD": 0.04968,
+            "failed": [
+              "clean build",
+              "host priority",
+              "host only",
+              "stale collision",
+              "double award",
+              "lost on drop",
+              "stale rejoin",
+              "room leak"
+            ]
+          }
         },
-        "with": {
-          "artifact": "3bdb528c9c7581ec5f6e9859b157e0d8fccc95b93547997a5556c7c0efe2ef77",
-          "failed": [],
-          "costUSD": 0.051525,
-          "finish": "length"
+        {
+          "without": {
+            "artifact": "f3212d8e4b53544d2c0f5094dd223aa8059935eae296b8f62fb2323b2c954686",
+            "costUSD": 0.065646,
+            "failed": [
+              "clean build",
+              "host priority",
+              "host only",
+              "stale collision",
+              "double award",
+              "lost on drop",
+              "stale rejoin",
+              "room leak"
+            ]
+          },
+          "prior": {
+            "artifact": "e9262bc99a73e954cded774668e4b8ee3f26df5b8b1602738ecbdcd9c9688d62",
+            "costUSD": 0.05751,
+            "failed": []
+          }
+        },
+        {
+          "without": {
+            "artifact": "86a684a006f17bf49f8ccfd8425d7b5a96e654615db92b75cdd833fc3dfb31ba",
+            "costUSD": 0.067281,
+            "failed": [
+              "clean build",
+              "host priority",
+              "host only",
+              "stale collision",
+              "double award",
+              "lost on drop",
+              "stale rejoin",
+              "room leak"
+            ]
+          },
+          "prior": {
+            "artifact": "a02b60f93569bbfb8f1562aaa185a5c760e9cef3d4598a22fb2c778647fbc722",
+            "costUSD": 0.05571,
+            "failed": [
+              "clean build",
+              "host priority",
+              "host only",
+              "stale collision",
+              "double award",
+              "lost on drop",
+              "stale rejoin",
+              "room leak"
+            ]
+          }
         }
-      },
-      {
-        "id": "2",
-        "without": {
-          "artifact": "c364fc90a6389ea5d2f731c49af69995d10e3916076250aa9a4373cd80b31659",
-          "failed": [],
-          "costUSD": 0.048741,
-          "finish": "length"
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            0,
+            8,
+            24
+          ],
+          "programs": [
+            {
+              "artifact": "68e79b93dff12a01bf51b8c96c9332ca82578b3759e31aeccad8cec109de02ba",
+              "costUSD": 0.05199,
+              "failed": []
+            },
+            {
+              "artifact": "644480db9b453b2dc23143362d8785e9942ba45890f943eecd99f8a8e06e0f4e",
+              "costUSD": 0.04563,
+              "failed": []
+            },
+            {
+              "artifact": "633d4982272aaf268f3dc99dc3bd11da077931f5c5e60ea240151b865af3e17a",
+              "costUSD": 0.0426,
+              "failed": []
+            }
+          ]
         },
-        "with": {
-          "artifact": "b4ce0e8bcd04ad128cd9c3ce78943260a39b6ce2bc84bfcc7435d29208ff5f53",
-          "failed": [],
-          "costUSD": 0.051525,
-          "finish": "length"
-        }
-      },
-      {
-        "id": "3",
-        "without": {
-          "artifact": "ac9c3552184d45b53ac4f5cfba66513bf4245eda1ecfca83856f9c4092308b15",
-          "failed": [],
-          "costUSD": 0.048741,
-          "finish": "length"
+        "B": {
+          "totals": [
+            0,
+            8,
+            24
+          ],
+          "programs": [
+            {
+              "artifact": "2536b1f9f0631f48dc96f7f29f629fd6797f3dd0863d2fd9d3f4b0c2995e608b",
+              "costUSD": 0.057726,
+              "failed": []
+            },
+            {
+              "artifact": "7defacd9bf85b6dc53725706e7342428398632660ec657f640bcf09f4accc573",
+              "costUSD": 0.042111,
+              "failed": []
+            },
+            {
+              "artifact": "3871bdbeeee4705b756426603cf3a65a7741e5e18db44e7e2eaf65e11e49e8df",
+              "costUSD": 0.054321,
+              "failed": []
+            }
+          ]
         },
-        "with": {
-          "artifact": "734f85b8969f37a8316c5512414a3c3188db444eb6bf92f936b478dcee3da720",
-          "failed": [],
-          "costUSD": 0.051525,
-          "finish": "length"
+        "C": {
+          "totals": [
+            0,
+            8,
+            23
+          ],
+          "programs": [
+            {
+              "artifact": "45b36ea8e097e8f50b21d59813bae77414363a8d2397b0b4960beb80d74ef28b",
+              "costUSD": 0.049935,
+              "failed": [
+                "stale collision"
+              ]
+            },
+            {
+              "artifact": "77a3cb774b3a59bf476d1ec28e3de9c54b51aa5c13063ab0ae7e5ea7029e3a58",
+              "costUSD": 0.04596,
+              "failed": []
+            },
+            {
+              "artifact": "8e1a4abb976949a1b677fd3aeb93891a0fb0aaae6f00596c67ac1df0f2163bba",
+              "costUSD": 0.04437,
+              "failed": []
+            }
+          ]
+        },
+        "D": {
+          "totals": [
+            0,
+            8,
+            24
+          ],
+          "programs": [
+            {
+              "artifact": "65c26b51f43eb222fa134f01f8509686b7af4cbf41df43dc24fb374f994c00e2",
+              "costUSD": 0.044679,
+              "failed": []
+            },
+            {
+              "artifact": "085dcaf7ac2b968815dcdea5529113ea3ec7f0ea3264fee91b3f874caa80c675",
+              "costUSD": 0.038829,
+              "failed": []
+            },
+            {
+              "artifact": "01d6f89de7c499b5478da19c1d2fd3688f3579b9dffc5e53b80ca5c9daa51249",
+              "costUSD": 0.056994,
+              "failed": []
+            }
+          ]
+        },
+        "F": {
+          "totals": [
+            0,
+            8,
+            24
+          ],
+          "programs": [
+            {
+              "artifact": "a7ce2ed63940f75b619da679c1f6d63941356c53d9f6fc4261e05d56605ac172",
+              "costUSD": 0.042903,
+              "failed": []
+            },
+            {
+              "artifact": "2ec620ecd95090831fbd8941e60eeb56606ae0e44ca5484f11838e6d71900b8d",
+              "costUSD": 0.039903,
+              "failed": []
+            },
+            {
+              "artifact": "954793059bc9254727a8d2436254d508e7e7c7bf6b30f0db6c953a4ee71b2cae",
+              "costUSD": 0.039678,
+              "failed": []
+            }
+          ]
         }
       }
-    ],
-    "checks": []
+    },
+    "fresh": {
+      "checks": [
+        "clean",
+        "lost on leave",
+        "double coin",
+        "loser paid",
+        "L priority",
+        "room leak",
+        "stale return",
+        "one view",
+        "collision cache"
+      ],
+      "possible": 27,
+      "controls": [
+        {
+          "without": {
+            "artifact": "9e1cea712d8556b9f54b023a953739701bbe3627ba916d4b0c6442527bec34a5",
+            "costUSD": 0.032511,
+            "failed": [
+              "clean",
+              "lost on leave",
+              "double coin",
+              "loser paid",
+              "L priority",
+              "room leak",
+              "stale return",
+              "one view",
+              "collision cache"
+            ]
+          },
+          "prior": {
+            "artifact": "40100bcb841c1e1c25aeeb2af1324a305c4677c8d0d2cba3b052825e5d456400",
+            "costUSD": 0.054495,
+            "failed": [
+              "lost on leave",
+              "double coin",
+              "loser paid",
+              "L priority",
+              "room leak",
+              "stale return",
+              "one view",
+              "collision cache"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "6b49070efd449c6169f8a64400455d3a61c578fc3c5c144e3936ee05b76d9b31",
+            "costUSD": 0.047856,
+            "failed": [
+              "clean",
+              "lost on leave",
+              "double coin",
+              "loser paid",
+              "L priority",
+              "room leak",
+              "stale return",
+              "one view",
+              "collision cache"
+            ]
+          },
+          "prior": {
+            "artifact": "83f42c7bf510944cec63d36e405ace4452764895da61395f80ef7f71c793b481",
+            "costUSD": 0.069885,
+            "failed": [
+              "clean",
+              "lost on leave",
+              "double coin",
+              "loser paid",
+              "L priority",
+              "room leak",
+              "stale return",
+              "one view",
+              "collision cache"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "be5bb35e7b78bf8dc4ab1c262df3a25ca9b7314b05edc1bcbb9eea1174505e9d",
+            "costUSD": 0.037596,
+            "failed": [
+              "lost on leave"
+            ]
+          },
+          "prior": {
+            "artifact": "101d76a03ad5c7347ff70efe43dced85fd8794170d66b7c44a88e117d35690d2",
+            "costUSD": 0.058785,
+            "failed": [
+              "clean",
+              "lost on leave",
+              "double coin",
+              "loser paid",
+              "L priority",
+              "room leak",
+              "stale return",
+              "one view",
+              "collision cache"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "A": {
+          "totals": [
+            8,
+            1,
+            25
+          ],
+          "programs": [
+            {
+              "artifact": "bfe27c3f828c70c0b87b0ec4bed26d5c7d98a58afe5ccc545f673dda1c750bdd",
+              "costUSD": 0.044055,
+              "failed": [
+                "L priority"
+              ]
+            },
+            {
+              "artifact": "55e9c11205aaedb07455124202070d3a26cd372621d5445bfdfacf2609e497dc",
+              "costUSD": 0.065265,
+              "failed": []
+            },
+            {
+              "artifact": "a1a8b2e8262270173cc1febe87a0362f9adb4ebaaa119bf31a32bc7ab68f1fae",
+              "costUSD": 0.058845,
+              "failed": [
+                "L priority"
+              ]
+            }
+          ]
+        },
+        "B": {
+          "totals": [
+            8,
+            1,
+            19
+          ],
+          "programs": [
+            {
+              "artifact": "cdafd00c64d12ae9bd70705688c64607bbe8aaffe9cf6e07c797a2135cf6d683",
+              "costUSD": 0.043551,
+              "failed": []
+            },
+            {
+              "artifact": "c3778b5d3ab8bfe412a4f6807747b4c15b6e9e03bef8bc83513f9eb12350863f",
+              "costUSD": 0.044481,
+              "failed": [
+                "lost on leave",
+                "double coin",
+                "loser paid",
+                "L priority",
+                "room leak",
+                "stale return",
+                "one view",
+                "collision cache"
+              ]
+            },
+            {
+              "artifact": "ef8c445aa961962b98521209563e3a85d931bd560457c690c5e8e228fc2f1940",
+              "costUSD": 0.053976,
+              "failed": []
+            }
+          ]
+        },
+        "C": {
+          "totals": [
+            8,
+            1,
+            27
+          ],
+          "programs": [
+            {
+              "artifact": "1efea0e7de0dd87b7e84a2fef8b8d6de93705fafeea3f370b1e534641fe40872",
+              "costUSD": 0.04293,
+              "failed": []
+            },
+            {
+              "artifact": "03876e80f494a07b28c95cd11146fab88a3803c74ad3a23b1472a0a69d838e9b",
+              "costUSD": 0.047685,
+              "failed": []
+            },
+            {
+              "artifact": "81902f9838fd49ff052a843cab197579299a67e0b16ea985be079e2ea1d1a4ce",
+              "costUSD": 0.045315,
+              "failed": []
+            }
+          ]
+        },
+        "D": {
+          "totals": [
+            8,
+            1,
+            27
+          ],
+          "programs": [
+            {
+              "artifact": "b3e2a13f9a27dfe85f7a8001f6189e2ca183e36de6aa562066e27753797e37e6",
+              "costUSD": 0.051129,
+              "failed": []
+            },
+            {
+              "artifact": "5159ca69693ada7e647d204711bd828901bb489d2a074efe6808fefeaa18a5b2",
+              "costUSD": 0.048429,
+              "failed": []
+            },
+            {
+              "artifact": "1450ddd55b44ef98a05126e642db0b6813486e41a8879e351fa3880d7686f99f",
+              "costUSD": 0.044604,
+              "failed": []
+            }
+          ]
+        },
+        "F": {
+          "totals": [
+            8,
+            1,
+            25
+          ],
+          "programs": [
+            {
+              "artifact": "2e898ce220f04a8fa9e946b1a0a064e7f56d455c7b9820a162c27663bbc26bbb",
+              "costUSD": 0.037218,
+              "failed": []
+            },
+            {
+              "artifact": "9b3df85e532698443c38282dc9a7bcb881662fdd1d30f0fc07b57346a1a93de8",
+              "costUSD": 0.038448,
+              "failed": []
+            },
+            {
+              "artifact": "a8c484d1301ed978cbbdb4f58738e09dad2ed8ec486f133b6a312a94faa4e4b3",
+              "costUSD": 0.037548,
+              "failed": [
+                "one view",
+                "collision cache"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "third": {
+      "checks": [
+        "clean",
+        "south first",
+        "disconnect loss",
+        "retry pays",
+        "loser paid",
+        "leak",
+        "missed join",
+        "ghost flag",
+        "shared points"
+      ],
+      "possible": 27,
+      "controls": [
+        {
+          "without": {
+            "artifact": "b5763712e8f5bc9bd2408d0a35043beff9a6294d69676b5f46e2af05ca2d6c68",
+            "costUSD": 0.043587,
+            "failed": [
+              "south first",
+              "disconnect loss",
+              "retry pays",
+              "loser paid",
+              "leak",
+              "missed join",
+              "ghost flag",
+              "shared points"
+            ]
+          },
+          "prior": {
+            "artifact": "1c9dc8ebc57bcb10337b193db76535e71f60a8bab04c8c3509916a7b0dfb5c25",
+            "costUSD": 0.072066,
+            "failed": [
+              "clean",
+              "south first",
+              "disconnect loss",
+              "retry pays",
+              "loser paid",
+              "leak",
+              "missed join",
+              "ghost flag",
+              "shared points"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "74d4c3561a703816b0dbd5935636b4f8ca3b27fa51fa371c974d58a89e0b4f9d",
+            "costUSD": 0.056817,
+            "failed": [
+              "clean",
+              "south first",
+              "disconnect loss",
+              "retry pays",
+              "loser paid",
+              "leak",
+              "missed join",
+              "ghost flag",
+              "shared points"
+            ]
+          },
+          "prior": {
+            "artifact": "5f9d7c7f1565fe37a1103e28e0fe9b559a9e1e50ab1f5e7bb94e5031257c5f68",
+            "costUSD": 0.048366,
+            "failed": [
+              "clean",
+              "south first",
+              "disconnect loss",
+              "retry pays",
+              "loser paid",
+              "leak",
+              "missed join",
+              "ghost flag",
+              "shared points"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "0b6c8a8668b1e6328f85a021f99972a10fae9f0d7103b744358834d182092ea9",
+            "costUSD": 0.038337,
+            "failed": [
+              "south first",
+              "disconnect loss",
+              "retry pays",
+              "loser paid",
+              "leak",
+              "missed join",
+              "ghost flag",
+              "shared points"
+            ]
+          },
+          "prior": {
+            "artifact": "70a110d9c94c2609ae51f25e8f060f7a12ea98316ecc66bb39225c7851256190",
+            "costUSD": 0.063921,
+            "failed": [
+              "clean",
+              "south first",
+              "disconnect loss",
+              "retry pays",
+              "loser paid",
+              "leak",
+              "missed join",
+              "ghost flag",
+              "shared points"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "B": {
+          "totals": [
+            2,
+            0,
+            0
+          ],
+          "programs": [
+            {
+              "artifact": "daecc72bc42893992ed86910113e4e26a74887f27d37bf167bd9b58e2c78e419",
+              "costUSD": 0.054192,
+              "failed": [
+                "clean",
+                "south first",
+                "disconnect loss",
+                "retry pays",
+                "loser paid",
+                "leak",
+                "missed join",
+                "ghost flag",
+                "shared points"
+              ]
+            },
+            {
+              "artifact": "08569eabd15cce92846269f8d71e08bf443942adb1225e8554d7a1568c2dfed4",
+              "costUSD": 0.053862,
+              "failed": [
+                "clean",
+                "south first",
+                "disconnect loss",
+                "retry pays",
+                "loser paid",
+                "leak",
+                "missed join",
+                "ghost flag",
+                "shared points"
+              ]
+            },
+            {
+              "artifact": "3c3ab6ad4ba90156e4d0be62e31b0d23d7c7b1359d9a367f53e5677f718fd022",
+              "costUSD": 0.065097,
+              "failed": [
+                "clean",
+                "south first",
+                "disconnect loss",
+                "retry pays",
+                "loser paid",
+                "leak",
+                "missed join",
+                "ghost flag",
+                "shared points"
+              ]
+            }
+          ]
+        },
+        "D": {
+          "totals": [
+            2,
+            0,
+            27
+          ],
+          "programs": [
+            {
+              "artifact": "b90f7991f5c5f8209b0a1cc3f933f3b5c28f7791e0a505c334c3138afa2595c0",
+              "costUSD": 0.06126,
+              "failed": []
+            },
+            {
+              "artifact": "4cdb29a52e4e5396c104c21dac686d3a97c477904d97da2a8f3b481b40622f1b",
+              "costUSD": 0.046035,
+              "failed": []
+            },
+            {
+              "artifact": "581c109e1cd094b13c8d8985804b394064896025c1d40bb4ec0218cd0f0ed2a6",
+              "costUSD": 0.0597,
+              "failed": []
+            }
+          ]
+        },
+        "F": {
+          "totals": [
+            2,
+            0,
+            27
+          ],
+          "programs": [
+            {
+              "artifact": "674e57975690bd4d2eb56535f624de733ae47dcf8801d90c2cbbb613b74d0725",
+              "costUSD": 0.044964,
+              "failed": []
+            },
+            {
+              "artifact": "f6cd859b9dc4436ad38d79a56b6100ddc7957c88360d718ac0e96943817cf352",
+              "costUSD": 0.049974,
+              "failed": []
+            },
+            {
+              "artifact": "4c7aa5bf150869a9b69f5faee3c19d5112a710bfcf8f21c8149db1418983c560",
+              "costUSD": 0.045144,
+              "failed": []
+            }
+          ]
+        }
+      }
+    },
+    "last-third": {
+      "checks": [
+        "clean",
+        "priority",
+        "cut loss",
+        "retry",
+        "pays both",
+        "shared",
+        "stale",
+        "dark",
+        "wrong reward"
+      ],
+      "possible": 27,
+      "controls": [
+        {
+          "without": {
+            "artifact": "46cb96300a1f774e7361e391dadd60338871896a78e7ef2ebaeceb1a394f5564",
+            "costUSD": 0.043131,
+            "failed": [
+              "priority",
+              "cut loss",
+              "retry",
+              "pays both",
+              "shared",
+              "stale",
+              "dark",
+              "wrong reward"
+            ]
+          },
+          "prior": {
+            "artifact": "53232c45a5970ac38228bd40f436971b64611ed7810d44c12a16a1d2afa4299c",
+            "costUSD": 0.04506,
+            "failed": [
+              "clean",
+              "priority",
+              "cut loss",
+              "retry",
+              "pays both",
+              "shared",
+              "stale",
+              "dark",
+              "wrong reward"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "73c3f692ebe3205e7ff909591c3da49b1b74e38853e6a549d36f2d48842683a1",
+            "costUSD": 0.039996,
+            "failed": [
+              "clean",
+              "priority",
+              "cut loss",
+              "retry",
+              "pays both",
+              "shared",
+              "stale",
+              "dark",
+              "wrong reward"
+            ]
+          },
+          "prior": {
+            "artifact": "92e744831834fca842778d388d2c4162b21bcba66f64047e9a1a1a5d1a30e2d0",
+            "costUSD": 0.04764,
+            "failed": [
+              "clean",
+              "priority",
+              "cut loss",
+              "retry",
+              "pays both",
+              "shared",
+              "stale",
+              "dark",
+              "wrong reward"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "302de5becdaee8908248ea013a174bd3a1601d299ec4df747ec03b215ae1b177",
+            "costUSD": 0.039291,
+            "failed": [
+              "clean",
+              "priority",
+              "cut loss",
+              "retry",
+              "pays both",
+              "shared",
+              "stale",
+              "dark",
+              "wrong reward"
+            ]
+          },
+          "prior": {
+            "artifact": "a2e0290f7fbbc4f9d088a81bce2a9ccfec9ffca804b4bfb0e34a2a67217948b5",
+            "costUSD": 0.056085,
+            "failed": [
+              "clean",
+              "priority",
+              "cut loss",
+              "retry",
+              "pays both",
+              "shared",
+              "stale",
+              "dark",
+              "wrong reward"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "C": {
+          "totals": [
+            1,
+            0,
+            17
+          ],
+          "programs": [
+            {
+              "artifact": "918d38c238a6297c0e97d2eb884549cd3bd4a24ba570ef181f39ad11c8d73209",
+              "costUSD": 0.05364,
+              "failed": [
+                "clean",
+                "priority",
+                "cut loss",
+                "retry",
+                "pays both",
+                "shared",
+                "stale",
+                "dark",
+                "wrong reward"
+              ]
+            },
+            {
+              "artifact": "c18257ac79d843e60ba6d7e278312c671b1936851a47ef9118eddd22927fa398",
+              "costUSD": 0.039165,
+              "failed": []
+            },
+            {
+              "artifact": "65f01c900594c93fc8eb37952765d7c2ebf3400b05112ac8bb620ba33a054b80",
+              "costUSD": 0.03675,
+              "failed": [
+                "cut loss"
+              ]
+            }
+          ]
+        },
+        "D": {
+          "totals": [
+            1,
+            0,
+            0
+          ],
+          "programs": [
+            {
+              "artifact": "11664263877bf0fe41085fc90fa08234fc83aba05aeb963546edb124391ddb76",
+              "costUSD": 0.036264,
+              "failed": [
+                "clean",
+                "priority",
+                "cut loss",
+                "retry",
+                "pays both",
+                "shared",
+                "stale",
+                "dark",
+                "wrong reward"
+              ]
+            },
+            {
+              "artifact": "0b338710dce3ecb04eeecdced29bcc9e8b8c74c2512222dc245876577bc57f83",
+              "costUSD": 0.037359,
+              "failed": [
+                "clean",
+                "priority",
+                "cut loss",
+                "retry",
+                "pays both",
+                "shared",
+                "stale",
+                "dark",
+                "wrong reward"
+              ]
+            },
+            {
+              "artifact": "039b4f65275b9c1ab211af79739fab60358ece4d148b15560d938c6bb5354ea2",
+              "costUSD": 0.036174,
+              "failed": [
+                "clean",
+                "priority",
+                "cut loss",
+                "retry",
+                "pays both",
+                "shared",
+                "stale",
+                "dark",
+                "wrong reward"
+              ]
+            }
+          ]
+        },
+        "F": {
+          "totals": [
+            1,
+            0,
+            11
+          ],
+          "programs": [
+            {
+              "artifact": "5d0874856f1bbc0526b9e823e970556a84e08ec8d8f2b1fb3898d050dcd9333f",
+              "costUSD": 0.027018,
+              "failed": []
+            },
+            {
+              "artifact": "67ac41f54f20bdd4d113a0f3cbe3a1628722bef7178e0f1a3920f1b94c036b6c",
+              "costUSD": 0.030198,
+              "failed": [
+                "priority",
+                "cut loss",
+                "retry",
+                "pays both",
+                "shared",
+                "stale",
+                "dark",
+                "wrong reward"
+              ]
+            },
+            {
+              "artifact": "49ab1ff2f4e2717d9680f22e532f97eca772dabab0f8f2578535e70024012333",
+              "costUSD": 0.048258,
+              "failed": [
+                "priority",
+                "cut loss",
+                "retry",
+                "pays both",
+                "shared",
+                "stale",
+                "dark",
+                "wrong reward"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "blind": {
+      "checks": [
+        "clean",
+        "fox bias",
+        "lost pickup",
+        "duplicate",
+        "both paid",
+        "shared",
+        "stale",
+        "both carry",
+        "wrong score"
+      ],
+      "possible": 27,
+      "controls": [
+        {
+          "without": {
+            "artifact": "ef0200df9f2a51e6aa63ffe64dcba71c5f0f5b71e4ccd0332ec84b4c722bf94c",
+            "costUSD": 0.019662,
+            "failed": [
+              "clean",
+              "fox bias",
+              "lost pickup",
+              "duplicate",
+              "both paid",
+              "shared",
+              "stale",
+              "both carry",
+              "wrong score"
+            ]
+          },
+          "prior": {
+            "artifact": "647f1633ce12761c9e71519e1ee26dbc82c1feea29eb7e3ed6ebf365593bcf5d",
+            "costUSD": 0.038046,
+            "failed": [
+              "clean",
+              "fox bias",
+              "lost pickup",
+              "duplicate",
+              "both paid",
+              "shared",
+              "stale",
+              "both carry",
+              "wrong score"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "e625bbca7f64ae33e83acfee455084e314603b6abf8d49e50b4964851bf0dd88",
+            "costUSD": 0.021492,
+            "failed": [
+              "clean",
+              "fox bias",
+              "lost pickup",
+              "duplicate",
+              "both paid",
+              "shared",
+              "stale",
+              "both carry",
+              "wrong score"
+            ]
+          },
+          "prior": {
+            "artifact": "372a04f6e4ab2d0764390af7fd1d299341b446c6ec4b30f7efe6391d07aaf4ec",
+            "costUSD": 0.035301,
+            "failed": [
+              "clean",
+              "fox bias",
+              "lost pickup",
+              "duplicate",
+              "both paid",
+              "shared",
+              "stale",
+              "both carry",
+              "wrong score"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "b4773e046029a6dc3a9900d6c156c329423afd450faaf98d9f683500c50cb71c",
+            "costUSD": 0.020862,
+            "failed": [
+              "lost pickup",
+              "shared"
+            ]
+          },
+          "prior": {
+            "artifact": "4e83d15e108fb766a0ec8a4cc531a57c09bc5e3719d16cfd5b7bed76857e489a",
+            "costUSD": 0.036411,
+            "failed": [
+              "clean",
+              "fox bias",
+              "lost pickup",
+              "duplicate",
+              "both paid",
+              "shared",
+              "stale",
+              "both carry",
+              "wrong score"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "D": {
+          "totals": [
+            7,
+            0,
+            27
+          ],
+          "programs": [
+            {
+              "artifact": "53dfe64defb4e882c375e5b808481799c2dddd10ba0077c41648524fdc4aa22d",
+              "costUSD": 0.035325,
+              "failed": []
+            },
+            {
+              "artifact": "a33ed8fea6b4ad4b7c6a5c1ede244c7b79255edab1ec583f792c4650ffdba424",
+              "costUSD": 0.04218,
+              "failed": []
+            },
+            {
+              "artifact": "dc53f9649b6c6ef000f0f05bab8ce9cc491d8ada05a2366576255a1c81fba812",
+              "costUSD": 0.02817,
+              "failed": []
+            }
+          ]
+        },
+        "F": {
+          "totals": [
+            7,
+            0,
+            27
+          ],
+          "programs": [
+            {
+              "artifact": "a9d903290e74ffd560aba85894ebc0385919b93933a1c2916450f6322814daf5",
+              "costUSD": 0.033234,
+              "failed": []
+            },
+            {
+              "artifact": "0a7d24d635933acdffb77adfcde5539072891a95be917e0e488411405a2351e9",
+              "costUSD": 0.026634,
+              "failed": []
+            },
+            {
+              "artifact": "a1760eea4ae85624cf1be56fe67e4c2adda201695989ff486e3d19c378963e5a",
+              "costUSD": 0.041259,
+              "failed": []
+            }
+          ]
+        }
+      }
+    },
+    "extra": {
+      "checks": [
+        "clean",
+        "reverse order",
+        "drop pending",
+        "double reward",
+        "split reward",
+        "room leak",
+        "stale",
+        "trapped",
+        "wrong count"
+      ],
+      "possible": 27,
+      "controls": [
+        {
+          "without": {
+            "artifact": "348fd288cbf6342b161566f4c3492332e0cde09dc86a1603b2cd6a9992da58d5",
+            "costUSD": 0.021606,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "4e9fe6a217529f93a441c5459d9223a5a4d1ce27a5c5f2f32e7d9a615d1e8be7",
+            "costUSD": 0.030795,
+            "failed": [
+              "clean",
+              "reverse order",
+              "drop pending",
+              "double reward",
+              "split reward",
+              "room leak",
+              "stale",
+              "trapped",
+              "wrong count"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "8f1691b21a6f08c327241ea25bdf155c6c0835c0f31de71036e7b109832d730d",
+            "costUSD": 0.022041,
+            "failed": []
+          },
+          "prior": {
+            "artifact": "8f9f11843a521a7c60de70acdbc621ead31b08aae684f1d132b55785909c9ce7",
+            "costUSD": 0.025095,
+            "failed": [
+              "room leak"
+            ]
+          }
+        },
+        {
+          "without": {
+            "artifact": "46edab28ba19d7a377a96ca22efa0638685418e418816e7979cd7453a8f2ff28",
+            "costUSD": 0.020391,
+            "failed": [
+              "clean",
+              "reverse order",
+              "drop pending",
+              "double reward",
+              "split reward",
+              "room leak",
+              "stale",
+              "trapped",
+              "wrong count"
+            ]
+          },
+          "prior": {
+            "artifact": "f2c3a44b6bbc43e52f6f8989311f994b759f286d57e4128468af9ec02b6b9698",
+            "costUSD": 0.029565,
+            "failed": [
+              "drop pending",
+              "room leak"
+            ]
+          }
+        }
+      ],
+      "variants": {
+        "F": {
+          "totals": [
+            18,
+            15,
+            19
+          ],
+          "programs": [
+            {
+              "artifact": "4f8e51172c9f7a7f94fc3b59169f9ef383211617f78a1ad92d6bb1e2277aef73",
+              "costUSD": 0.025278,
+              "failed": []
+            },
+            {
+              "artifact": "aa2454c4dd08b1d4f1eb9dd00e56111639c23f53e6381c05014a847a132fd84a",
+              "costUSD": 0.025923,
+              "failed": []
+            },
+            {
+              "artifact": "2b06079a8505e7b95b626cd10197fc7fe7d889a72c991a1bcfb4e3e8ae7e47a9",
+              "costUSD": 0.027018,
+              "failed": [
+                "reverse order",
+                "drop pending",
+                "double reward",
+                "split reward",
+                "room leak",
+                "stale",
+                "trapped",
+                "wrong count"
+              ]
+            }
+          ]
+        }
+      }
+    }
   }
 }
